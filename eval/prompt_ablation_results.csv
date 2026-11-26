@@ -1,0 +1,6 @@
+timestamp,question,prompt_variant,answer,citations,tokens_in,tokens_out,total_tokens,latency_s,refused,model,data_source
+2026-11-26T14:19:12.307901+00:00,What was the GMV growth in FY2025?,zero_shot,The e‑commerce marketplace reported an 18% year‑on‑year GMV growth in FY2025. [SOURCE: doc001_p1_1],doc001_p1_1,271,111,382,1.679,False,openai/gpt-oss-20b,mock_stub
+2026-11-26T14:19:13.074240+00:00,What was the GMV growth in FY2025?,f_string,The e‑commerce marketplace reported an 18% year‑on‑year GMV growth in FY2025. [SOURCE: doc001_p1_1],doc001_p1_1,277,111,388,0.647,False,openai/gpt-oss-20b,mock_stub
+2026-11-26T14:19:13.843232+00:00,What was the GMV growth in FY2025?,three_shot,The GMV growth in FY2025 was 18%. [SOURCE: doc001_p1_1],doc001_p1_1,352,114,466,0.628,False,openai/gpt-oss-20b,mock_stub
+2026-11-26T14:19:14.238293+00:00,What was the GMV growth in FY2025?,jinja2,The e‑commerce marketplace reported an 18% year‑on‑year GMV growth in FY2025. [SOURCE: doc001_p1_1],doc001_p1_1,345,129,474,0.328,False,openai/gpt-oss-20b,mock_stub
+2026-11-26T14:19:15.063195+00:00,What was the GMV growth in FY2025?,react_create,The e‑commerce marketplace reported an 18% year‑on‑year GMV growth in FY2025. [SOURCE: doc001_p1_1],doc001_p1_1,326,111,437,0.734,False,openai/gpt-oss-20b,mock_stub
