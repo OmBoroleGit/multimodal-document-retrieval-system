@@ -1,0 +1,19 @@
+qid,question,doc_id,page,modality,answer,file
+dev01,What was Costco's worldwide member renewal rate at the end of fiscal 2025?,M028,12,text,89.8% (92.3% in US and Canada),COST-Annual-Report-2025.pdf
+dev02,What was DoorDash called when it began as a classroom project?,M032,1,text,PaloAltoDelivery.com,DASH-Q4-2024-Ex-99-2-Shareholder-letter.pdf
+dev03,How much did Instacart's GTV grow year over year in Q2 2026?,M037,1,text,14%,e052f585-2444-4c73-8687-a73efadc9820.pdf
+dev04,What interim dividend per share did Kogan.com declare for 1H FY26?,M034,11,text,"8.0 cents, fully franked, up 14.3%",Kogan.com_1HFY26_Results_Presentation.pdf
+dev05,What GPAPA margin guidance did Articore give for FY27?,M025,17,text,27% to 30%,7707150.pdf
+dev06,How many store remodels had Walmart U.S. completed year to date in Q2 FY27?,M003,12,text,About 220,Earnings Presentation (FY27 Q2).pdf
+dev07,What was Temple & Webster's revenue in FY26?,M038,9,table,"A$664.6m, up 10.6%",fy26-investor-presentation-3391467.pdf
+dev08,What cash and cash equivalents did Temple & Webster hold at 30 June 2026?,M038,12,table,A$122.7m,fy26-investor-presentation-3391467.pdf
+dev09,What was Articore's total revenue in FY26?,M025,14,table,"A$408.5m, down 6.9%",7707150.pdf
+dev10,What was Cettire's adjusted EBITDA in FY25?,M015,18,table,"$326 thousand (vs $32,494k in FY24)",02986044.pdf
+dev11,What was Amazon's trailing-twelve-month free cash flow at Q1 2026?,M012,15,table,"$1,232 million",Webslides_Q126.pdf
+dev12,What was Trent's profit before tax in FY26?,M016,5,table,"Rs 2,236.48 crore",02_Trent_FY26_Investor_Style.pptx
+dev13,By how much did Amazon's operating income grow year over year in Q1 2026?,M012,5,image,"Up 30%, to $23,852 million",Webslides_Q126.pdf
+dev14,What were AWS segment sales in Q1 2026?,M012,11,image,"$37,587 million",Webslides_Q126.pdf
+dev15,What were Chewy's Autoship customer sales in Q2 2026?,M027,5,image,"$2,817 million",CHWY-Q2-2026-Earnings-Presentation.pdf
+dev16,What was the size of the global personal luxury goods market in the latest year in the Cettire chart?,M015,15,image,EUR 364 billion,02986044.pdf
+dev17,What was Blinkit's net order value in FY25 in the Eternal and Blinkit deck?,M018,5,image,"Rs 22,371 crore",04_Eternal_Blinkit_FY26_Investor_Style.pptx
+dev18,What was Hyperpure's adjusted EBITDA in FY26 in the Eternal and Blinkit deck?,M018,4,image,"Rs (17) crore, a loss",04_Eternal_Blinkit_FY26_Investor_Style.pptx

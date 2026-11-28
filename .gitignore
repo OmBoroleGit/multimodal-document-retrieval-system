@@ -19,3 +19,13 @@ __pycache__/
 .pytest_cache/
 .coverage
 htmlcov/
+
+# Data and index live on Drive (size + document licences)
+data/
+index/
+excluded/
+*.parquet
+*.pdf
+*.pptx
+.ipynb_checkpoints/
+.DS_Store

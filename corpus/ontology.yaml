@@ -1,0 +1,131 @@
+version: '1.0'
+document_fields:
+  doc_type:
+    values:
+    - analyst_deck
+    - annual_report
+    - earnings_presentation
+    - earnings_release
+    - industry_report
+    - investor_presentation
+    - policy_report
+    - quarterly_filing
+    - regulation
+    - seller_policy
+    - statistics_release
+    - sustainability_report
+    - training_deck
+    - transcript
+    use: filter and prompt placeholder (e.g. answer style for filings vs decks)
+  company:
+    values:
+    - Advance Auto Parts
+    - Allegro
+    - Amazon
+    - Articore
+    - CAREC
+    - Cettire
+    - Chewy
+    - Clyde & Co
+    - Costco
+    - DMart
+    - Deloitte
+    - DoorDash
+    - Ecommerce Europe
+    - Eternal
+    - Etsy
+    - FirstCry
+    - Groupon
+    - Honasa
+    - Instacart
+    - Jumia
+    - KPMG
+    - Kogan.com
+    - Microsoft
+    - Multiple
+    - Nykaa
+    - OECD
+    - Ocado
+    - Oracle
+    - Redseer
+    - Saudi MISA
+    - Shiprocket
+    - Shopify
+    - Swiggy
+    - Target
+    - Temple & Webster
+    - Trent
+    - UNCTAD
+    - US CBP
+    - US Census Bureau
+    - University lecture
+    - Walmart
+    - Zalando
+    use: hard filter when the question names a company
+  year:
+    type: int
+    use: soft boost when the question names a year or FY
+  topic:
+    values:
+    - beauty_ecommerce
+    - consumer_protection
+    - cross_border
+    - d2c_beauty
+    - digital_economy
+    - digital_trade
+    - ecommerce_basics
+    - ecommerce_market
+    - ecommerce_statistics
+    - fashion
+    - financials
+    - logistics
+    - online_grocery
+    - quick_commerce
+    - regulation
+    - retail_trends
+    - seller_policy
+    - strategy
+    - sustainability
+    - value_retail
+    use: routing and filtering
+  region:
+    values:
+    - Africa
+    - Australia
+    - Central Asia
+    - Europe
+    - Global
+    - India
+    - KSA
+    - UK
+    - US
+    use: filtering
+  sensitivity:
+    values:
+    - public
+    use: all documents are public; no PII expected
+chunk_fields:
+  modality:
+    values:
+    - text
+    - table
+    - image
+    use: routing and modality slots in retrieval
+  source:
+    values:
+    - pdf_text
+    - pdf_scanned_ocr
+    - pdf_table
+    - pdf_image
+    - pdf_vector_chart
+    - pptx_text
+    - pptx_table
+    - pptx_chart
+    - pptx_picture
+    use: explains how the content was extracted
+  page:
+    type: int
+    use: citation (page or slide number)
+  section:
+    type: str
+    use: citation context; prompt header

@@ -1,0 +1,5 @@
+,Recall@1,Recall@3,Recall@5,MRR,Recall@5 · image,Recall@5 · table,Recall@5 · text
+"1 Text-only, dense",0.667,0.889,0.944,0.761,1.0,0.833,1.0
+"2 Multimodal, dense",0.667,0.944,1.0,0.789,1.0,1.0,1.0
+3 + BM25 hybrid (RRF),0.5,0.833,0.944,0.68,1.0,0.833,1.0
+4 + metadata + modality slots,0.5,0.833,0.944,0.673,1.0,0.833,1.0
