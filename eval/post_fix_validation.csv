@@ -1,0 +1,5 @@
+qid,variant,expected,actual,refused,post_fix_status
+G003,zero_shot,15.7%,15.7%,False,PASS
+G005,zero_shot,£31.1 million,£31.1 million,False,PASS
+G008,zero_shot,€683.8 million,€683.8 million,False,PASS
+G013,zero_shot,€590.7 million,€590.7 million,False,PASS

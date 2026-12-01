@@ -1,0 +1,16 @@
+qid,question,answer,doc_id,page,modality
+G001,What was Shopify's GMV growth in 2025?,29%,D022,2,text
+G002,What GMV range did Zalando forecast for 2025?,€15.9–16.7 billion,D003,128,text
+G003,"According to the Consolidated Performance section of Honasa's FY2025-26 annual report, what was the growth in consolidated revenue from operations compared with FY2024-25?",15.7%,D098,52,text
+G004,"What was Etsy's total revenue in 2025, and how much did it grow year-on-year?","US$2,883.501 million; 2.7% growth",D001,60,text
+G005,"According to the Ocado Logistics section of Ocado Group's FY2024 results, what adjusted EBITDA did the Ocado Logistics business deliver in FY2024, excluding the Retail and Technology segments and Group total?",£31.1 million,D092,7,text
+G006,What was Zalando's revenue growth in 2024 compared with 2023?,4.2%,D003,2,table
+G007,What was Zalando's GMV in 2025?,"€17,560.2 million",D004,2,table
+G008,What was Zalando's free cash flow in 2023?,€683.8 million,D005,2,table
+G009,What was Nykaa Fashion's contribution margin in Q1 FY25?,10.1%,D103,27,table
+G010,How many business functions and AI agents are included in Honasa 2.0 Agent OS?,6 business functions and 30+ AI agents,D098,24,table
+G011,What was Shopify's total revenue in 2025?,"US$11,556 million",D002,53,image
+G012,How many active customers did Zalando report in 2024?,51.8 million,D003,2,image
+G013,What was Zalando's adjusted EBIT in 2025?,€590.7 million,D004,2,image
+G014,What was Zalando's stand-alone revenue growth in FY2025?,6.3%,D004,26,image
+G015,Approximately how many active customers did Zalando report in 2023?,50 million,D005,2,image

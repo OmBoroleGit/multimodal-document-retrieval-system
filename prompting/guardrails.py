@@ -82,6 +82,16 @@ ALLOWED_DOMAIN_KEYWORDS = [
     "vendor", "merchant", "shopping", "online",
     "transaction", "profit", "margin", "supply chain",
     "fulfilment", "fulfillment", "digital commerce",
+    "cash flow", "free cash flow", "ebit", "ebitda",
+    "adjusted ebit", "adjusted ebitda",
+    "operating profit", "operating income",
+    "net income", "net profit", "gross profit",
+    "expenses", "cost", "costs", "assets",
+    "liabilities", "debt", "equity", "dividend",
+    "forecast", "guidance", "valuation",
+    "active customers", "contribution margin",
+    "stand-alone", "standalone", "financial year",
+    "fiscal year", "quarter", "annual", "year-on-year",
 ]
 
 
