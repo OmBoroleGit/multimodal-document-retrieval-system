@@ -1,0 +1,31 @@
+qid,method,source_chunk_id,checked_by,checked_on
+G001,written by hand from the source PDF,,Om Borole,2026-12-01
+G002,written by hand from the source PDF,,Om Borole,2026-12-01
+G003,written by hand from the source PDF,,Om Borole,2026-12-01
+G004,written by hand from the source PDF,,Om Borole,2026-12-01
+G005,written by hand from the source PDF,,Om Borole,2026-12-01
+G006,written by hand from the source PDF,,Om Borole,2026-12-01
+G007,written by hand from the source PDF,,Om Borole,2026-12-01
+G008,written by hand from the source PDF,,Om Borole,2026-12-01
+G009,written by hand from the source PDF,,Om Borole,2026-12-01
+G010,written by hand from the source PDF,,Om Borole,2026-12-01
+G011,written by hand from the source PDF,,Om Borole,2026-12-01
+G012,written by hand from the source PDF,,Om Borole,2026-12-01
+G013,written by hand from the source PDF,,Om Borole,2026-12-01
+G014,written by hand from the source PDF,,Om Borole,2026-12-01
+G015,written by hand from the source PDF,,Om Borole,2026-12-01
+G016,"LLM-drafted from the source chunk (gpt-oss-120b), auto-checked, then verified by hand against the PDF",D033_p10_txt1,OmBoroleGit,2026-12-02
+G017,"LLM-drafted from the source chunk (gpt-oss-120b), auto-checked, then verified by hand against the PDF",D032_p10_txt1,OmBoroleGit,2026-12-02
+G018,"LLM-drafted from the source chunk (gpt-oss-120b), auto-checked, then verified by hand against the PDF",D097_p21_txt1,OmBoroleGit,2026-12-02
+G019,"LLM-drafted from the source chunk (gpt-oss-120b), auto-checked, then verified by hand against the PDF",M033_p10_txt1,OmBoroleGit,2026-12-02
+G020,"LLM-drafted from the source chunk (gpt-oss-120b), auto-checked, then verified by hand against the PDF",D094_p41_txt1,OmBoroleGit,2026-12-02
+G021,"LLM-drafted from the source chunk (gpt-oss-120b), auto-checked, then verified by hand against the PDF",D091_p6_tab1,OmBoroleGit,2026-12-02
+G022,"LLM-drafted from the source chunk (gpt-oss-120b), auto-checked, then verified by hand against the PDF",D025_p4_tab1,OmBoroleGit,2026-12-02
+G023,"LLM-drafted from the source chunk (gpt-oss-120b), auto-checked, then verified by hand against the PDF",D088_p15_tab1,OmBoroleGit,2026-12-02
+G024,"LLM-drafted from the source chunk (gpt-oss-120b), auto-checked, then verified by hand against the PDF",D027_p15_tab1,OmBoroleGit,2026-12-02
+G025,"LLM-drafted from the source chunk (gpt-oss-120b), auto-checked, then verified by hand against the PDF",D007_p17_tab1,OmBoroleGit,2026-12-02
+G026,"LLM-drafted from the source chunk (gpt-oss-120b), auto-checked, then verified by hand against the PDF",M009_p21_img1,OmBoroleGit,2026-12-02
+G027,"LLM-drafted from the source chunk (gpt-oss-120b), auto-checked, then verified by hand against the PDF",M021_p19_img1,OmBoroleGit,2026-12-02
+G028,"LLM-drafted from the source chunk (gpt-oss-120b), auto-checked, then verified by hand against the PDF",D021_p49_img5,OmBoroleGit,2026-12-02
+G029,"LLM-drafted from the source chunk (gpt-oss-120b), auto-checked, then verified by hand against the PDF",D070_p1_img1,OmBoroleGit,2026-12-02
+G030,"LLM-drafted from the source chunk (gpt-oss-120b), auto-checked, then verified by hand against the PDF",D041_p16_img1,OmBoroleGit,2026-12-02
