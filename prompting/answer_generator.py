@@ -72,6 +72,7 @@ def _refusal(reason, started, prompt_variant):
 
 
 
+
 def answer(query, history=None, prompt_variant="zero_shot",
            chunks=None, user_id="default"):
 
