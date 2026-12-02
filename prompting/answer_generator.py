@@ -71,6 +71,7 @@ def _refusal(reason, started, prompt_variant):
     return result
 
 
+
 def answer(query, history=None, prompt_variant="zero_shot",
            chunks=None, user_id="default"):
 
@@ -80,13 +81,36 @@ def answer(query, history=None, prompt_variant="zero_shot",
     if not validation["allowed"]:
         return _refusal(validation["reason"], started, prompt_variant)
 
+    query_lower = query.lower()
+    annual_revenue_question = (
+        "revenue" in query_lower
+        and any(term in query_lower for term in (
+            "year-on-year", "year over year", "year-over-year",
+            "full year", "full-year", "annual",
+        ))
+    )
+
     try:
         if chunks is None:
-            chunks = retrieve(query, k=5)
+            retrieval_query = query
+            retrieval_k = 5
+
+            if annual_revenue_question:
+                retrieval_query = (
+                    query
+                    + " Full year annual consolidated revenue, "
+                    "year ended, prior-year comparison, "
+                    "annual revenue growth"
+                )
+                retrieval_k = 8
+
+            chunks = retrieve(retrieval_query, k=retrieval_k)
+
     except Exception:
         return _refusal(
             "Unable to retrieve supporting documents at this time.",
-            started, prompt_variant
+            started,
+            prompt_variant
         )
 
     if not chunks or not any(
@@ -97,7 +121,8 @@ def answer(query, history=None, prompt_variant="zero_shot",
     if not check_rate_limit(user_id):
         return _refusal(
             "Rate limit exceeded. Please try again later.",
-            started, prompt_variant
+            started,
+            prompt_variant
         )
 
     try:
@@ -107,44 +132,52 @@ def answer(query, history=None, prompt_variant="zero_shot",
 
     prompt += _format_history(history)
 
-    # Explicitly surface annual financial evidence when available.
-    annual_chunks = [
-        chunk for chunk in chunks
-        if "year ended" in chunk.text.lower()
-        and "revenue from operations" in chunk.text.lower()
-    ]
+    if annual_revenue_question:
+        annual_chunks = [
+            chunk for chunk in chunks
+            if "year ended" in chunk.text.lower()
+            and "revenue" in chunk.text.lower()
+        ]
 
-    if annual_chunks:
-        prompt += (
-            "\\n\\nIMPORTANT ANNUAL FINANCIAL TABLE INSTRUCTIONS:\\n"
-            "The following evidence contains BOTH quarterly and annual data.\\n"
-            "Read the column headings carefully.\\n"
-            "Under 'Year Ended', the first value is FY2025 (Mar-24), "
-            "the second is FY2024 (Mar-23), and the third is annual YoY growth.\\n"
-            "Do not use the quarterly Jun-24 or Jun-23 figures "
-            "when the question asks for full-year FY2025.\\n"
-            "Use the annual figures directly from the evidence below.\\n"
-            "If these figures answer the question, you MUST answer "
-            "rather than claim the evidence is missing.\\n"
-        )
-
-        for chunk in annual_chunks:
+        if annual_chunks:
             prompt += (
-                f"\\nANNUAL SOURCE: {chunk.chunk_id}\\n"
-                f"{chunk.text}\\n"
+                "\n\nANNUAL FINANCIAL EVIDENCE INSTRUCTIONS:\n"
+                "Some sources may contain both quarterly and annual figures.\n"
+                "Read table headings carefully and match every figure "
+                "to its correct reporting period.\n"
+                "For full-year questions, use the 'Year Ended' columns, "
+                "not 'Three Months Ended' or quarterly figures.\n"
+                "Compare the same annual periods and use the stated "
+                "year-over-year growth percentage when available.\n"
+                "Check table units such as dollars, thousands, or millions.\n"
+                "Convert reported values into the units requested or "
+                "commonly used in the answer.\n"
+                "For example, a value of 2,883,501 in thousands of dollars "
+                "equals 2,883.501 million dollars.\n"
+                "Never label a value in thousands as millions without "
+                "converting it.\n"
+                "Do not assume a financial year ends in March or December; "
+                "follow the reporting period stated in the source.\n"
+                "If multiple annual revenue sources agree, use them "
+                "to verify the answer.\n"
             )
+
+            for chunk in annual_chunks:
+                prompt += (
+                    f"\nANNUAL SOURCE: {chunk.chunk_id}\n"
+                    f"{chunk.text}\n"
+                )
 
     source_ids = [chunk.chunk_id for chunk in chunks]
 
     prompt += (
         "\n\nEVIDENCE INTERPRETATION RULES:\n"
         "Read the complete supplied evidence before answering.\n"
-        "For full financial year questions, prioritize the "
-        "'Year Ended' columns over quarterly columns.\n"
-        "Do not confuse Q1 FY2025 with full-year FY2025.\n"
-        "If annual figures are present, use them directly.\n"
-        "For financial comparisons, identify the correct periods "
-        "and report the stated growth percentage.\n"
+        "For full financial year questions, prioritize annual figures "
+        "over quarterly or interim figures.\n"
+        "Do not confuse quarterly results with full-year results.\n"
+        "For financial comparisons, identify the correct periods and "
+        "report the stated growth percentage when available.\n"
         "\nSTRICT CITATION RULES:\n"
         "Use only the supplied evidence.\n"
         "Cite every factual claim using [SOURCE: chunk_id].\n"
@@ -158,12 +191,12 @@ def answer(query, history=None, prompt_variant="zero_shot",
     except Exception:
         return _refusal(
             "Answer generation failed. Please try again later.",
-            started, prompt_variant
+            started,
+            prompt_variant
         )
 
     generated_answer = result["answer"]
 
-    # Accept [SOURCE: id], 【SOURCE: id】 and 【id】 formats.
     matches = re.findall(
         r"\[SOURCE:\s*([^\]]+)\]"
         r"|【\s*(?:SOURCE:\s*)?([A-Za-z0-9_-]+)\s*】",
@@ -172,12 +205,11 @@ def answer(query, history=None, prompt_variant="zero_shot",
     )
 
     extracted_ids = [
-        first.strip() if first else second.strip()
-        for first, second in matches
+        (match[0] or match[1]).strip()
+        for match in matches
     ]
 
     valid_source_ids = set(source_ids)
-
     citations = list(dict.fromkeys(
         source_id for source_id in extracted_ids
         if source_id in valid_source_ids
