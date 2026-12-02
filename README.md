@@ -83,6 +83,8 @@ multimodal-document-retrieval-system/
 |-- README.md
 |-- docs/
 |   |-- architecture.md
+docs/
+    architecture.md
 |-- retrieval_contract.py
 |-- retrieval/
 |   |-- rag_retrieval.py
