@@ -81,6 +81,8 @@ The answer-generation pipeline validates the query, applies guardrails, retrieve
 ```text
 multimodal-document-retrieval-system/
 |-- README.md
+|-- docs/
+|   |-- architecture.md
 |-- retrieval_contract.py
 |-- retrieval/
 |   |-- rag_retrieval.py
@@ -267,9 +269,9 @@ Supporting citations: D022_p2_txt1 and D021_p39_txt1.
 | Metric | Result |
 |---|---:|
 | Refused | No |
-| Input tokens | 1,650 |
-| Output tokens | 215 |
-| Latency | 1.473 seconds |
+| Input tokens | 1,634 |
+| Output tokens | 89 |
+| Latency | 0.551 seconds |
 
 ## 11. Future Improvements
 
