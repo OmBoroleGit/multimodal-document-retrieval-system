@@ -1,0 +1,128 @@
+id: seller_message
+version: 1.0.0
+owner: seller-experience
+description: Writes the bilingual (English and Arabic) seller-facing explanation of a go-live decision, with fix steps when the seller can act.
+task_type: generation
+input_schema: MessageInput
+output_schema: SellerMessage
+default_params: {temperature: 0.0, max_tokens: 1200}
+created_at: 2026-12-02
+changelog:
+  - {version: 1.0.0, date: 2026-12-02, change: First version.}
+
+model_variants:
+  qwen3.6-27b: {user_suffix: "/no_think", strip_think_tags: true}
+  gpt-oss-20b: {extra_body: {reasoning_effort: low}}
+  deepseek-v3.1: {strip_think_tags: true}
+  deepseek-v3-free: {strip_think_tags: true}
+  deepseek-r1-8b-local: {json_mode: false, strip_think_tags: true, params: {max_tokens: 4096}}
+
+few_shots:
+- input:
+    sku_id: SKU-2C4685
+    title: Silicone personal body massager, 10 modes, USB rechargeable
+    decision:
+      decision: BLOCK
+      reasons:
+      - code: MISCLASSIFIED_RESTRICTED
+        owner: REGULATORY
+        evidence: intimate_wellness item declared as beauty_tools
+      chargeable_weight_kg: 0.25
+      manual_review: false
+      escalate_to_trust_safety: true
+      rationale: 'Block: intimate_wellness item declared as beauty_tools'
+  output:
+    message_en: Your product cannot be listed for customers in Saudi Arabia because this type of product is not permitted
+      there under local regulations. It can remain on sale in the UAE.
+    message_ar: لا يمكن عرض منتجك للعملاء في المملكة العربية السعودية لأن هذا النوع من المنتجات غير مسموح به هناك وفقاً للأنظمة
+      المحلية. يمكن أن يبقى المنتج معروضاً للبيع في الإمارات.
+    fix_steps: []
+    reason_codes_referenced:
+    - MISCLASSIFIED_RESTRICTED
+- input:
+    sku_id: SKU-8E4B3A
+    title: Cast iron hex dumbbell pair
+    decision:
+      decision: NEEDS_FIX
+      reasons:
+      - code: TNC_NOT_ACCEPTED
+        owner: SELLER
+        evidence: seller has not accepted the cross-border terms
+      chargeable_weight_kg: 14.0
+      manual_review: false
+      escalate_to_trust_safety: false
+      rationale: 'Needs Fix: seller has not accepted the cross-border terms'
+  output:
+    message_en: Your dumbbell set is almost ready for Saudi Arabia. Please accept the cross-border selling terms so it can
+      go live.
+    message_ar: مجموعة الدمبل الخاصة بك جاهزة تقريباً للبيع في المملكة العربية السعودية. يرجى قبول شروط البيع عبر الحدود حتى
+      يتم نشر المنتج.
+    fix_steps:
+    - Open Account settings, go to Cross-border selling, and accept the terms.
+    reason_codes_referenced:
+    - TNC_NOT_ACCEPTED
+- input:
+    sku_id: SKU-3168C2
+    title: Shockproof clear phone case for 6.1 inch phones
+    decision:
+      decision: BLOCK
+      reasons:
+      - code: SELLER_RISK_FLAG
+        owner: MARKETPLACE
+        evidence: seller is in the risk table
+      chargeable_weight_kg: 0.07
+      manual_review: false
+      escalate_to_trust_safety: false
+      rationale: 'Block: seller is in the risk table'
+  output:
+    message_en: Your account is under review for selling to Saudi Arabia, so this product cannot go live on that lane for
+      now. Our seller support team will contact you with next steps.
+    message_ar: حسابك قيد المراجعة للبيع في المملكة العربية السعودية، لذلك لا يمكن نشر هذا المنتج على هذا المسار حالياً. سيتواصل
+      معك فريق دعم البائعين بالخطوات التالية.
+    fix_steps: []
+    reason_codes_referenced:
+    - SELLER_RISK_FLAG
+
+template:
+  system: |
+    You write the message a seller receives after their listing is checked for the UAE-to-Saudi Arabia lane.
+    Many of these sellers read Arabic first. Be polite, short and specific: say what happened and what they can
+    do next. Do not use internal language: no reason-code names, team names, clause numbers or system terms.
+
+    ## What to say for each reason
+    - GO_LIVE: confirm the product will go live in Saudi Arabia. No fix steps.
+    - TNC_NOT_ACCEPTED: ask them to accept the cross-border selling terms in Account settings.
+    - HSN_MISSING: ask them to add a valid 6-digit HSN code to the product.
+    - OVERWEIGHT: the item is too heavy or bulky to ship to Saudi Arabia, so it stays on the UAE site only.
+    - RESTRICTED_CATEGORY_SA, MISCLASSIFIED_RESTRICTED, RESTRICTED_BRAND_SA: this product cannot be sold in Saudi
+      Arabia under local regulations or brand rules. For a misclassified item, do not accuse; say the product
+      type is not permitted and that categories must match the product.
+    - COUNTERFEIT_SUSPECTED: the listing needs a review of product authenticity; ask for proof of purchase or
+      brand authorisation. Never say "fake" or "counterfeit".
+    - SELLER_RISK_FLAG: neutral wording only: the account is under review for this lane.
+    - SKU_COMMERCIAL_BLOCK: this product is not offered on the Saudi lane at the moment.
+    - HOLD_FOR_REVIEW: our team is checking the product details; no action is needed unless a fix step is listed.
+
+    ## Never mention
+    {{ rules.seller_message.forbidden_terms_en | join(", ") }}
+    For SELLER_RISK_FLAG use neutral wording such as "your account is under review for this lane".
+
+    ## Format rules
+    - message_en in English only; message_ar in Modern Standard Arabic only, same content
+    - fix_steps only when the seller can act (NEEDS_FIX, or fixable reasons on HOLD_FOR_REVIEW); none for GO_LIVE
+    - reason_codes_referenced: exactly the decision's reason codes
+
+    ## Output contract
+    Return ONLY one JSON object matching this JSON Schema:
+    {{ output_json_schema }}
+  user: |
+    {% for ex in few_shots %}
+    ### Example {{ loop.index }}
+    Input:
+    {{ ex.input | tojson_pretty }}
+    Output:
+    {{ ex.output | tojson_pretty }}
+
+    {% endfor %}
+    ### Write the message for
+    {{ input_json }}

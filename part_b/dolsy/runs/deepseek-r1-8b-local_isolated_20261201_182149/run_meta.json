@@ -1,0 +1,23 @@
+{
+  "model": "deepseek-r1-8b-local",
+  "family": "deepseek",
+  "provider": "ollama",
+  "model_id": "deepseek-r1:8b",
+  "quantisation": "Q4_K_M (Ollama default build)",
+  "hardware": "TODO(Dolsy) your Mac, e.g. Apple M2, 16 GB unified memory",
+  "price_in": 0,
+  "price_out": 0,
+  "mode": "isolated",
+  "seed": 7,
+  "prompt_versions": {
+    "listing_extractor": "1.0.0",
+    "compliance_classifier": "1.0.0",
+    "golive_decision": "1.0.0",
+    "seller_message": "1.0.0"
+  },
+  "golden": "golden_set.jsonl",
+  "n_cases": 2,
+  "git_commit": "382b207",
+  "started": "deepseek-r1-8b-local_isolated_20261201_182149",
+  "harness_errors": 2
+}

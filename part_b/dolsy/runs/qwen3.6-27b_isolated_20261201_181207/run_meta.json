@@ -1,0 +1,23 @@
+{
+  "model": "qwen3.6-27b",
+  "family": "qwen",
+  "provider": "groq",
+  "model_id": "qwen/qwen3.6-27b",
+  "quantisation": "provider-managed (not disclosed)",
+  "hardware": "Groq LPU (hosted)",
+  "price_in": null,
+  "price_out": null,
+  "mode": "isolated",
+  "seed": 7,
+  "prompt_versions": {
+    "listing_extractor": "1.0.0",
+    "compliance_classifier": "1.0.0",
+    "golive_decision": "1.0.0",
+    "seller_message": "1.0.0"
+  },
+  "golden": "golden_set.jsonl",
+  "n_cases": 2,
+  "git_commit": "382b207",
+  "started": "qwen3.6-27b_isolated_20261201_181207",
+  "harness_errors": 2
+}

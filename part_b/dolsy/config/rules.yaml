@@ -1,0 +1,80 @@
+# Cross-border go-live rules (AE -> SA lane). Single source of truth:
+# the Pydantic validators, the deterministic rule engine and the prompt templates all read this file.
+# Clause references point to the marketplace Seller Terms (paraphrased in the report, not quoted).
+
+lane: {from: AE, to: SA}
+
+weight:
+  block_at_or_above_kg: 25          # 25 kg and above is not exported (loss-making shipping)
+  volumetric_divisor: 5000          # volumetric kg = L x W x H (cm) / divisor
+  basis: max_of_actual_and_volumetric
+  missing_fallback: pft_typical_weight   # if weight and dimensions are both missing
+
+hsn:
+  pattern: '^\d{6}$'                # must be present, exactly 6 digits
+
+classifier:
+  manual_review_below_confidence: 0.6
+
+categories:                          # marketplace taxonomy used in this project
+  - mobile
+  - camera
+  - electronics_accessories
+  - apparel
+  - footwear
+  - bags_luggage
+  - stationery_office_supplies
+  - home_kitchen
+  - furniture
+  - sports_outdoors
+  - beauty_tools
+  - toys
+  - books
+  - fragrance
+  - hair_personal_care
+  - colour_cosmetics
+  - health_nutrition
+  - baby_foods
+  - intimate_wellness
+  - other
+
+restricted_categories_sa:            # full block in SA (Seller Terms 4.6, 15.2(c))
+  - intimate_wellness
+  - health_nutrition
+  - baby_foods
+  - toys
+  - books
+  - fragrance
+  - hair_personal_care
+  - colour_cosmetics
+
+restricted_brands_sa:                # category -> brands blocked for SA
+  footwear: [adidas]
+  mobile: [apple, samsung]
+  apparel: [dkny, h_m]
+  camera: [fujifilm, canon, imou, hollyland, gopro, insta360]
+  stationery_office_supplies: [casio]
+  bags_luggage: [mango]
+  toys: [lego]
+
+brand_aliases:                       # normalise spellings sellers use
+  h_m: [h&m, "h and m", hm]
+  apple: [iphone]
+  insta360: [insta 360]
+
+reason_codes:
+  TNC_NOT_ACCEPTED:        {owner: SELLER,      fixable: true,  clause: "3.6"}
+  HSN_MISSING:             {owner: SELLER,      fixable: true,  clause: "6.4"}
+  OVERWEIGHT:              {owner: MARKETPLACE, fixable: false, clause: "10.1(m), 3.2"}
+  RESTRICTED_CATEGORY_SA:  {owner: REGULATORY,  fixable: false, clause: "4.6, 15.2(c)"}
+  RESTRICTED_BRAND_SA:     {owner: REGULATORY,  fixable: false, clause: "4.6"}
+  MISCLASSIFIED_RESTRICTED: {owner: REGULATORY, fixable: false, clause: "10.1(h)"}
+  COUNTERFEIT_SUSPECTED:   {owner: MARKETPLACE, fixable: false, clause: "11"}
+  SELLER_RISK_FLAG:        {owner: MARKETPLACE, fixable: false, clause: "3.2, 7.3"}
+  SKU_COMMERCIAL_BLOCK:    {owner: MARKETPLACE, fixable: false, clause: "3.2"}
+
+seller_message:
+  # Seller Terms 7.4: reasons may be withheld where sharing them would help bypass controls.
+  forbidden_terms_en: [fraud, fraudulent, risk flag, risk team, blocklist, blacklist, "trust and safety", investigation, counterfeit]
+  forbidden_terms_ar: ["احتيال", "قائمة سوداء", "قائمة الحظر", "تحقيق", "مقلد"]
+  min_arabic_letter_share: 0.6

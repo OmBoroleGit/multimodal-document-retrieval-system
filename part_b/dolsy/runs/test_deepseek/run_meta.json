@@ -1,0 +1,23 @@
+{
+  "model": "deepseek-v3-free",
+  "family": "deepseek",
+  "provider": "openrouter",
+  "model_id": "deepseek/deepseek-chat-v3:free",
+  "quantisation": "provider-dependent",
+  "hardware": "hosted (free endpoint)",
+  "price_in": 0,
+  "price_out": 0,
+  "mode": "isolated",
+  "seed": 7,
+  "prompt_versions": {
+    "listing_extractor": "1.0.0",
+    "compliance_classifier": "1.0.0",
+    "golive_decision": "1.0.0",
+    "seller_message": "1.0.0"
+  },
+  "golden": "golden_set.jsonl",
+  "n_cases": 1,
+  "git_commit": "382b207",
+  "started": "test_deepseek",
+  "harness_errors": 1
+}
