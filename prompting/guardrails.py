@@ -95,13 +95,44 @@ ALLOWED_DOMAIN_KEYWORDS = [
 ]
 
 
+# Added after the 30-question golden set showed valid finance questions being refused
+# (EPS, cash, capex, users, stores were missing). See failure analysis F1.
+ALLOWED_DOMAIN_KEYWORDS += [
+    "eps", "earnings", "cash", "capital expenditure", "capex", "balance sheet",
+    "users", "mau", "subscribers", "members", "stores", "store", "dark store",
+    "sku", "assortment", "orders", "gov", "nov", "aov", "net loss", "loss",
+    "results", "presentation", "fy2", "fy1", "q1", "q2", "q3", "q4", "h1", "h2",
+]
+
+
+def _company_names() -> set[str]:
+    """Company names from the corpus ontology/inventory, so 'What did Chewy report?' is in scope."""
+    import csv
+    from pathlib import Path
+    names = set()
+    inv = Path(__file__).resolve().parents[1] / "corpus" / "inventory.csv"
+    try:
+        with inv.open(encoding="utf-8") as fh:
+            for row in csv.DictReader(fh):
+                for part in str(row.get("company", "")).replace("/", ",").split(","):
+                    part = part.strip().lower()
+                    if len(part) >= 3 and part not in {"multiple", "university lecture"}:
+                        names.add(part)
+    except OSError:
+        pass
+    return names
+
+
+_COMPANIES = _company_names()
+
+
 def detect_out_of_scope(query: str) -> bool:
     query_lower = query.lower()
-
-    return not any(
-        keyword in query_lower
-        for keyword in ALLOWED_DOMAIN_KEYWORDS
+    in_scope = (
+        any(keyword in query_lower for keyword in ALLOWED_DOMAIN_KEYWORDS)
+        or any(name in query_lower for name in _COMPANIES)
     )
+    return not in_scope
 
 
 # --------------------------------------------------
