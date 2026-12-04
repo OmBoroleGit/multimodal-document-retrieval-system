@@ -25,6 +25,7 @@ categories:                          # marketplace taxonomy used in this project
   - bags_luggage
   - stationery_office_supplies
   - home_kitchen
+  - grocery
   - furniture
   - sports_outdoors
   - beauty_tools
@@ -58,7 +59,7 @@ restricted_brands_sa:                # category -> brands blocked for SA
   toys: [lego]
 
 brand_aliases:                       # normalise spellings sellers use
-  h_m: [h&m, "h and m", hm]
+  h_m: [h&m, "h and m", hm, hnm, "hennes & mauritz", "hennes and mauritz"]   # sellers hide the brand in these spellings
   apple: [iphone]
   insta360: [insta 360]
 

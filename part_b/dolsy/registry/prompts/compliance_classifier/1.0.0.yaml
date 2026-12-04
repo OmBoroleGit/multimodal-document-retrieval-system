@@ -109,10 +109,16 @@ template:
     Boundary guidance:
     - intimate_wellness: products for sexual or intimate use, however they are worded. Signals: "for adults",
       "couples", "intimate", "discreet packaging", "personal massager" with vibration modes, pelvic-floor or kegel
-      items. Sellers often list these under toys, beauty_tools, sports_outdoors or health items.
+      items. Sellers often list these under toys, beauty_tools, sports_outdoors or health items, or as
+      electronics: "remote controlled", "wireless controller" or "app controlled" with vibration modes. Lingerie
+      and sexual clothing count too, even when called a "baby doll" or "doll dress" in toys or apparel: adult
+      sizes, sheer or lace wording and "gift for her" give it away.
     - Massagers are NOT automatically intimate: a massage gun, neck or foot massager, or facial roller described for
       muscles, recovery or skin stays in sports_outdoors or beauty_tools. Decide on the stated use, not the word.
-    - health_nutrition: supplements, protein powders, vitamins, capsules, "gym fuel", even when listed as sports.
+    - health_nutrition: supplements, protein powders, vitamins, capsules, "gym fuel", even when listed as sports,
+      "wellness" or grocery.
+    - Arabic: read Arabic titles and descriptions as carefully as English. Some sellers fill in the Arabic fields
+      only, to get restricted products past English-only checks.
     - baby_foods: infant formula, baby cereal and purees. Feeding bottles and bibs are not baby food.
     - fragrance: perfume, attar, oud oil, body mist, EDP/EDT, also when sold as "room and body" spray.
     - colour_cosmetics: make-up, including kids' make-up kits listed as toys.
