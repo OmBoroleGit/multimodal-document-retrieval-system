@@ -6,3 +6,4 @@ __pycache__/
 runs/mock*/
 runs/kw/
 .DS_Store
+!data/

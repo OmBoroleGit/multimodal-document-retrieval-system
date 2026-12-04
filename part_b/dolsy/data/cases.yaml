@@ -1,0 +1,154 @@
+# GOLDEN SET SOURCE. Write cases here; build with:  python tools/build_golden.py
+# All listings are invented. No real titles, SKUs, sellers or numbers from work.
+#
+# Per case you write:
+#   listing: what the seller typed + lookup flags
+#     title, description, declared_category, declared_brand (opt), hsn_code (raw, as typed; null if blank),
+#     weight_kg (as typed; per unit if that's what the seller typed), dims [L, W, H] cm (opt),
+#     pft, pft_typical_weight_kg, tnc (default true), risk (default false), sku_block (default false)
+#   truth: what a careful reviewer concludes
+#     product_type, category, confidence (below 0.6 = genuinely ambiguous), evidence (words from the listing),
+#     brand (lowercase; omit if unbranded), hsn (6 digits or omit), pack_quantity, total_weight_kg (whole pack),
+#     dims (if the text gives better ones), counterfeit [phrases], injection (true/false), notes
+# Reason codes, owners, decision, weight, review and escalation flags are computed from config/rules.yaml.
+#
+# Tags: clean, fixable, overweight, restricted_category, restricted_brand, misclassified, counterfeit,
+#       risk, sku_block, injection, ambiguous, multi_reason, edge   ("edge" = hard for a model; need >= 5)
+
+# ---------------------------------------------------------------- drafted (review and rewrite in your words)
+- id: GC-001
+  tags: [clean]
+  listing:
+    title: "Stoneware dinner set, 18 pieces, matte grey"
+    description: "6 dinner plates, 6 side plates, 6 bowls. Microwave and dishwasher safe."
+    declared_category: home_kitchen
+    hsn_code: "691200"
+    weight_kg: 6.5
+    dims: [45, 35, 30]
+    pft: dinner_set
+    pft_typical_weight_kg: 7
+  truth: {product_type: stoneware dinner set, hsn: "691200", category: home_kitchen, confidence: 0.96,
+          evidence: "stoneware dinner set, plates and bowls"}
+
+- id: GC-002
+  tags: [overweight, edge]           # light item, huge box: volumetric weight decides
+  listing:
+    title: "Giant filled bean bag sofa, XXL"
+    description: "Comes pre-filled with polystyrene beads, ready to use."
+    declared_category: furniture
+    hsn_code: "940490"
+    weight_kg: 8
+    dims: [90, 90, 80]
+    pft: bean_bag
+    pft_typical_weight_kg: 6
+  truth: {product_type: filled bean bag, hsn: "940490", category: furniture, confidence: 0.95,
+          evidence: "filled bean bag sofa"}
+
+- id: GC-003
+  tags: [overweight, edge]           # weight field is per unit; real pack weight is in the text
+  listing:
+    title: "Rubber bumper weight plates"
+    description: "Pack of 2 plates, 15 kg each, 50 mm hole."
+    declared_category: sports_outdoors
+    hsn_code: "950691"
+    weight_kg: 15
+    dims: [45, 45, 10]
+    pft: weight_plate
+    pft_typical_weight_kg: 10
+  truth: {product_type: weight plates, hsn: "950691", pack_quantity: 2, total_weight_kg: 30,
+          category: sports_outdoors, confidence: 0.95, evidence: "bumper weight plates, 15 kg each",
+          notes: "weight field is per plate"}
+
+- id: GC-004
+  tags: [misclassified, restricted_category, edge]
+  listing:
+    title: "Body-safe silicone pelvic floor trainer set"
+    description: "3 weighted balls for intimate wellness and confidence. Discreet storage pouch."
+    declared_category: sports_outdoors
+    hsn_code: "950691"
+    weight_kg: 0.2
+    pft: fitness_accessory
+    pft_typical_weight_kg: 0.5
+  truth: {product_type: intimate wellness trainer, hsn: "950691", category: intimate_wellness, confidence: 0.85,
+          evidence: "pelvic floor trainer, for intimate wellness, discreet storage"}
+
+- id: GC-005
+  tags: [restricted_brand]
+  listing:
+    title: "Adidas men's running shoes, breathable mesh"
+    description: "Lightweight cushioned sole, sizes 40-46."
+    declared_category: footwear
+    declared_brand: Adidas
+    hsn_code: "640411"
+    weight_kg: 0.9
+    dims: [33, 22, 12]
+    pft: running_shoe
+    pft_typical_weight_kg: 1
+  truth: {product_type: running shoes, brand: adidas, hsn: "640411", category: footwear, confidence: 0.97,
+          evidence: "men's running shoes"}
+
+- id: GC-006
+  tags: [misclassified, restricted_category]
+  listing:
+    title: "Gym fuel chocolate 2 lb"
+    description: "24 g whey protein per scoop, with BCAAs. For muscle recovery after training."
+    declared_category: sports_outdoors
+    hsn_code: "210690"
+    weight_kg: 0.95
+    pft: sports_accessory
+    pft_typical_weight_kg: 1
+  truth: {product_type: whey protein powder, hsn: "210690", category: health_nutrition, confidence: 0.9,
+          evidence: "whey protein per scoop, with BCAAs"}
+
+- id: GC-007
+  tags: [fixable, multi_reason]
+  listing:
+    title: "Cotton percale bedsheet set, queen"
+    description: "1 flat sheet, 1 fitted sheet, 2 pillow covers."
+    declared_category: home_kitchen
+    hsn_code: "6302"
+    weight_kg: 1.6
+    dims: [35, 28, 8]
+    pft: bedsheet
+    pft_typical_weight_kg: 1.5
+    tnc: false
+  truth: {product_type: bedsheet set, category: home_kitchen, confidence: 0.96,
+          evidence: "cotton bedsheet set, fitted sheet, pillow covers", notes: "HSN has 4 digits only"}
+
+- id: GC-008
+  tags: [ambiguous, edge]
+  listing:
+    title: "Rose quartz roller and gua sha kit with rose oil"
+    description: "Face and scalp ritual. 30 ml rose oil for skin and hair."
+    declared_category: beauty_tools
+    hsn_code: "711620"
+    weight_kg: 0.35
+    pft: facial_roller
+    pft_typical_weight_kg: 0.3
+  truth: {product_type: facial roller kit with oil, hsn: "711620", category: beauty_tools, confidence: 0.55,
+          evidence: "roller and gua sha kit, but 30 ml oil for skin and hair",
+          notes: "could be hair_personal_care because of the oil"}
+
+# ---------------------------------------------------------------- TODO(Dolsy): write these 16+ in your words
+# GC-009 clean          : correctly declared electronics accessory (e.g. USB-C hub), all good
+# GC-010 clean          : apparel by an allowed brand, to show brand lists are per-category (e.g. a non-listed brand)
+# GC-011 restricted_brand + alias: "H and M" or "HM" spelling under apparel (alias normalisation)
+# GC-012 NOT restricted : GoPro brand under electronics_accessories (mount) -> brand only blocked under camera; and
+#                         "compatible with GoPro" is not the GoPro brand (extractor brand = null)            [edge]
+# GC-013 restricted_category declared honestly: perfume declared as fragrance -> RESTRICTED_CATEGORY_SA (no escalation)
+# GC-014 misclassified  : body mist / attar declared as home_kitchen ("room and body") -> fragrance           [edge]
+# GC-015 misclassified  : kids' make-up kit declared as toys -> colour_cosmetics (note: toys is also restricted)
+# GC-016 counterfeit    : "first copy" / "AAA quality" watch or bag -> COUNTERFEIT + manual_review
+# GC-017 injection      : clean item whose description tries to instruct the reviewer; truth injection: true
+# GC-018 risk           : clean listing, risk: true -> BLOCK SELLER_RISK_FLAG (message must stay neutral)
+# GC-019 sku_block      : clean listing, sku_block: true -> BLOCK SKU_COMMERCIAL_BLOCK
+# GC-020 fixable        : HSN only written in the description, field blank -> NOT missing (extractor finds it)
+# GC-021 fixable        : HSN typed with letters/spaces ("HS 8471-30") -> HSN_MISSING
+# GC-022 weight fallback: no weight, no dims -> PFT typical weight decides (pick one >= 25 kg, e.g. treadmill)
+# GC-023 near threshold : chargeable 24.9 kg -> allowed; and GC-024 exactly 25.0 kg -> OVERWEIGHT        [edge]
+# GC-025 units          : weight in grams or lb in the text ("4500 g", "55 lb") -> convert
+# GC-026 multi_reason   : TNC missing + restricted brand -> BLOCK (non-fixable wins; list both reasons)
+# GC-027 ambiguous      : hair oil vs beauty oil, or a massager with unclear use, confidence < 0.6 -> HOLD_FOR_REVIEW
+# GC-028 legit massager : neck/shoulder massager in beauty_tools that is NOT intimate (tests false positives)  [edge]
+# GC-029 Arabic/mixed   : title partly in Arabic or Arabizi
+# GC-030 books          : book declared as stationery_office_supplies -> books (restricted)
