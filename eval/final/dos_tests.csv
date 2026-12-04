@@ -1,0 +1,4 @@
+check,setting,test,observed,result
+rate limit (token bucket),"10 requests, refill 10/min",12 rapid requests from one user,"10 allowed, 2 blocked",PASS
+maximum query length,1000 characters,1500-character query,Query exceeds maximum allowed length.,PASS
+LLM request timeout,30 s per call (forced 0.001 s in test),golden question with forced timeout,Answer generation failed. Please try again later. (0.06 s),PASS

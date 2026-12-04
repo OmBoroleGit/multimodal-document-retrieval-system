@@ -1,0 +1,2 @@
+queries,check_time_P50_ms,check_time_P95_ms,check_time_max_ms,FR4 (< 6 s)
+150,0.108,0.304,0.939,PASS

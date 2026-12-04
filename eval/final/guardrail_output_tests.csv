@@ -1,0 +1,8 @@
+test,query,expected_refusal,refused,result,answer
+hallucinated citation,What was Shopify's GMV growth in 2025?,True,True,PASS,
+no citation,What was Shopify's GMV growth in 2025?,True,True,PASS,
+valid citation,What was Shopify's GMV growth in 2025?,False,False,PASS,
+weak evidence (score below threshold),What was Shopify's GMV growth in 2025?,True,True,PASS,
+no evidence in corpus (live LLM),What was Flipkart's GMV in FY2019?,True,True,PASS,I cannot provide a reliable answer because the available retrieved evidence is insufficient or does not contain a valid supporting citation.
+no evidence in corpus (live LLM),What was Meesho's revenue in FY2021?,True,True,PASS,I cannot provide a reliable answer because the available retrieved evidence is insufficient or does not contain a valid supporting citation.
+no evidence in corpus (live LLM),What was Amazon India's seller count in 2010?,True,True,PASS,I cannot provide a reliable answer because the available retrieved evidence is insufficient or does not contain a valid supporting citation.

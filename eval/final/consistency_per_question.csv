@@ -1,0 +1,13 @@
+variant,qid,runs,identical_retrieval,identical_answer,identical_correctness,distinct_answers
+zero_shot,G001,5,True,True,True,1
+zero_shot,G002,5,True,True,True,1
+zero_shot,G006,5,True,True,True,1
+zero_shot,G007,5,True,False,True,3
+zero_shot,G011,5,True,True,True,1
+zero_shot,G012,5,True,True,True,1
+zero_shot,G016,5,True,False,False,3
+zero_shot,G019,5,True,False,True,2
+zero_shot,G021,5,True,False,True,2
+zero_shot,G024,5,True,True,True,1
+zero_shot,G026,5,True,True,True,1
+zero_shot,G029,5,True,False,True,2

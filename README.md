@@ -83,8 +83,7 @@ multimodal-document-retrieval-system/
 |-- README.md
 |-- docs/
 |   |-- architecture.md
-docs/
-    architecture.md
+|   |-- lld.md
 |-- retrieval_contract.py
 |-- retrieval/
 |   |-- rag_retrieval.py
@@ -106,6 +105,7 @@ docs/
 |-- notebooks/
     |-- 01_collect_corpus.ipynb
     |-- 02_ingest_index_retrieve.ipynb
+    |-- 03_end_to_end.ipynb
 ```
 
 The source corpus, generated chunks, retrieval configuration, and persistent index are maintained in Google Drive rather than committed to GitHub.
@@ -139,6 +139,8 @@ Implemented in prompting/guardrails.py:
 The answer generator uses a minimum evidence-score threshold of 0.015.
 
 ## 8. Evaluation Methodology
+
+> **Final results:** `eval/final/RESULTS.md`, produced by `notebooks/03_end_to_end.ipynb`. The tables in this section are the first run (1 Dec 2026, 15 questions, before the annual-revenue fix).
 
 The golden evaluation set contains 15 questions: 5 text-oriented, 5 table-oriented, and 5 image-oriented questions.
 
@@ -274,6 +276,19 @@ Supporting citations: D022_p2_txt1 and D021_p39_txt1.
 | Input tokens | 1,634 |
 | Output tokens | 89 |
 | Latency | 0.551 seconds |
+
+## Final evaluation (notebook 03)
+
+Golden set: 30 questions (12 table, 10 text, 8 image). Design documents: `docs/architecture.md`, `docs/lld.md`.
+
+| variant | n | correct_% | judge_faithfulness_1to5 | numbers_grounded_% | citation_% | refusal_% | tokens_in | tokens_out | P50_s | P95_s | identical_answers_% | identical_retrieval_% | input_token_saving_vs_baseline_% (same 12 questions) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Zero-shot | 30 | 86.7 | 4.72 | 93.1 | 96.7 | 3.3 | 2008.0 | 112.0 | 0.998 | 1.646 | 58.3 | 100.0 | 54.0 |
+| F-string | 30 | 86.7 | 5.0 | 96.6 | 96.7 | 3.3 | 1994.0 | 108.0 | 0.923 | 1.538 | not run | not run | 54.3 |
+| Three-shot | 30 | 86.7 | 5.0 | 96.6 | 96.7 | 3.3 | 2081.0 | 104.0 | 0.845 | 1.37 | not run | not run | 52.2 |
+| Jinja2 (ontology) | 30 | 80.0 | 4.86 | 96.6 | 96.7 | 3.3 | 2269.0 | 108.0 | 0.758 | 1.053 | not run | not run | 47.7 |
+| ReAct/CREATE | 30 | 86.7 | 5.0 | 96.4 | 93.3 | 6.7 | 2050.0 | 121.0 | 0.629 | 1.048 | not run | not run | 53.0 |
+| Naive baseline: whole pages | 12 | 91.7 |  |  | 100.0 | 0.0 | 4069.0 | 113.0 | 0.791 | 1.222 | not run | not run | 0.0 |
 
 ## 11. Future Improvements
 

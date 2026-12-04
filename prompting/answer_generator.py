@@ -7,7 +7,12 @@ from pathlib import Path
 from retrieval_contract import retrieve
 from prompting.prompt_variants import build_variant
 from prompting.guardrails import validate_query, check_rate_limit
-from prompting.llm_client import generate_response
+from prompting.llm_client import generate_response, QuotaExhausted
+
+try:                                   # Dolsy's conversation memory (A2/E4)
+    from retrieval.memory import rewrite_query
+except ImportError:                    # not merged yet: follow-ups use raw history
+    rewrite_query = None
 
 REFUSAL_MESSAGE = (
     "I cannot provide a reliable answer because the available "
@@ -51,15 +56,21 @@ def _log_request(record):
         pass
 
 
-def _refusal(reason, started, prompt_variant):
+def _refusal(reason, started, prompt_variant, extra=None):
+    elapsed = round(time.perf_counter() - started, 3)
     result = {
         "answer": reason,
         "citations": [],
         "tokens_in": 0,
         "tokens_out": 0,
-        "latency_s": round(time.perf_counter() - started, 3),
+        "latency_s": elapsed,
         "refused": True,
+        "e2e_latency_s": elapsed,
+        "retrieved_chunk_ids": [],
+        "guardrail_s": 0.0,
+        "rate_limit_wait_s": 0.0,
     }
+    result.update(extra or {})
 
     _log_request({
         "prompt_variant": prompt_variant,
@@ -73,15 +84,8 @@ def _refusal(reason, started, prompt_variant):
 
 
 
-def answer(query, history=None, prompt_variant="zero_shot",
-           chunks=None, user_id="default"):
-
-    started = time.perf_counter()
-
-    validation = validate_query(query)
-    if not validation["allowed"]:
-        return _refusal(validation["reason"], started, prompt_variant)
-
+def build_retrieval_query(query):
+    """Return (retrieval_query, k, annual_revenue_question) exactly as answer() uses them."""
     query_lower = query.lower()
     annual_revenue_question = (
         "revenue" in query_lower
@@ -90,46 +94,104 @@ def answer(query, history=None, prompt_variant="zero_shot",
             "full year", "full-year", "annual",
         ))
     )
+    if annual_revenue_question:
+        return (
+            query
+            + " Full year annual consolidated revenue, "
+            "year ended, prior-year comparison, "
+            "annual revenue growth",
+            8,
+            True,
+        )
+    return query, 5, False
+
+
+def answer(query, history=None, prompt_variant="zero_shot",
+           chunks=None, user_id="default", guardrails=True):
+    """Grounded, cited answer. guardrails=False is only for the FR4 overhead benchmark."""
+
+    started = time.perf_counter()
+    guard_time = 0.0
+    info = {"standalone_query": query}
+
+    # Input guardrails run on the raw text first (length, injection, PII, scope).
+    # For a follow-up ("and last year?") the scope check is repeated on the
+    # standalone question, so short follow-ups are not rejected as off-topic.
+    validation = {"allowed": True, "reason": ""}
+    if guardrails:
+        t0 = time.perf_counter()
+        validation = validate_query(query)
+        guard_time += time.perf_counter() - t0
+        scope_only = "outside" in validation["reason"]
+        if not validation["allowed"] and not (history and scope_only):
+            return _refusal(validation["reason"], started, prompt_variant,
+                            {"guardrail_s": round(guard_time, 6), **info})
+
+    # Memory: turn a follow-up into a standalone question before retrieval.
+    standalone = query
+    if history and rewrite_query is not None:
+        try:
+            standalone = rewrite_query(query, history) or query
+        except Exception:
+            standalone = query
+
+    if guardrails and not validation["allowed"]:
+        if standalone == query:          # no rewrite: add the last user turn
+            previous = [str(t.get("content", "")) for t in history
+                        if str(t.get("role", "")).lower() == "user"]
+            scope_text = (previous[-1] + " " + query) if previous else query
+        else:
+            scope_text = standalone
+        t0 = time.perf_counter()
+        validation = validate_query(scope_text)
+        guard_time += time.perf_counter() - t0
+        if not validation["allowed"]:
+            return _refusal(validation["reason"], started, prompt_variant,
+                            {"guardrail_s": round(guard_time, 6), **info})
+
+    query = standalone
+    info["standalone_query"] = query
+
+    retrieval_query, retrieval_k, annual_revenue_question = (
+        build_retrieval_query(query)
+    )
 
     try:
         if chunks is None:
-            retrieval_query = query
-            retrieval_k = 5
-
-            if annual_revenue_question:
-                retrieval_query = (
-                    query
-                    + " Full year annual consolidated revenue, "
-                    "year ended, prior-year comparison, "
-                    "annual revenue growth"
-                )
-                retrieval_k = 8
-
             chunks = retrieve(retrieval_query, k=retrieval_k)
 
     except Exception:
         return _refusal(
             "Unable to retrieve supporting documents at this time.",
             started,
-            prompt_variant
+            prompt_variant,
+            info,
         )
 
-    if not chunks or not any(
+    info["retrieved_chunk_ids"] = [chunk.chunk_id for chunk in chunks or []]
+
+    if not chunks or (guardrails and not any(
         chunk.score >= MINIMUM_EVIDENCE_SCORE for chunk in chunks
-    ):
-        return _refusal(REFUSAL_MESSAGE, started, prompt_variant)
+    )):
+        return _refusal(REFUSAL_MESSAGE, started, prompt_variant,
+                        {"guardrail_s": round(guard_time, 6), **info})
 
-    if not check_rate_limit(user_id):
-        return _refusal(
-            "Rate limit exceeded. Please try again later.",
-            started,
-            prompt_variant
-        )
+    if guardrails:
+        t0 = time.perf_counter()
+        allowed = check_rate_limit(user_id)
+        guard_time += time.perf_counter() - t0
+        if not allowed:
+            return _refusal(
+                "Rate limit exceeded. Please try again later.",
+                started,
+                prompt_variant,
+                {"guardrail_s": round(guard_time, 6), **info},
+            )
 
     try:
         prompt = build_variant(prompt_variant, query, chunks)
     except ValueError as exc:
-        return _refusal(str(exc), started, prompt_variant)
+        return _refusal(str(exc), started, prompt_variant, info)
 
     prompt += _format_history(history)
 
@@ -189,14 +251,18 @@ def answer(query, history=None, prompt_variant="zero_shot",
 
     try:
         result = generate_response(prompt)
+    except QuotaExhausted:
+        raise                                   # quota, not a refusal: caller retries later
     except Exception:
         return _refusal(
             "Answer generation failed. Please try again later.",
             started,
-            prompt_variant
+            prompt_variant,
+            info,
         )
 
     generated_answer = result["answer"]
+    t0 = time.perf_counter()
 
     matches = re.findall(
         r"\[SOURCE:\s*([^\]]+)\]"
@@ -216,8 +282,21 @@ def answer(query, history=None, prompt_variant="zero_shot",
         if source_id in valid_source_ids
     ))
 
-    if not generated_answer.strip() or not citations:
-        return _refusal(REFUSAL_MESSAGE, started, prompt_variant)
+    guard_time += time.perf_counter() - t0
+    llm_extra = {
+        "tokens_in": result["tokens_in"],
+        "tokens_out": result["tokens_out"],
+        "rate_limit_wait_s": result.get("rate_limit_wait_s", 0.0),
+        "guardrail_s": round(guard_time, 6),
+        "raw_answer": generated_answer,
+        **info,
+    }
+
+    if guardrails and (not generated_answer.strip() or not citations):
+        refusal = _refusal(REFUSAL_MESSAGE, started, prompt_variant, llm_extra)
+        refusal["e2e_latency_s"] = round(
+            refusal["e2e_latency_s"] - llm_extra["rate_limit_wait_s"], 3)
+        return refusal
 
     response = {
         "answer": generated_answer,
@@ -226,6 +305,13 @@ def answer(query, history=None, prompt_variant="zero_shot",
         "tokens_out": result["tokens_out"],
         "latency_s": result["latency_s"],
         "refused": False,
+        # end-to-end wall time, excluding Groq quota (429) waits
+        "e2e_latency_s": round(
+            time.perf_counter() - started - llm_extra["rate_limit_wait_s"], 3),
+        "retrieved_chunk_ids": info["retrieved_chunk_ids"],
+        "guardrail_s": round(guard_time, 6),
+        "rate_limit_wait_s": llm_extra["rate_limit_wait_s"],
+        "standalone_query": info["standalone_query"],
     }
 
     _log_request({

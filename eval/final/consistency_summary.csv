@@ -1,0 +1,2 @@
+variant,questions,runs_per_question,identical_retrieval_pct,identical_answer_pct,identical_correctness_pct
+zero_shot,12,5,100.0,58.3,91.7

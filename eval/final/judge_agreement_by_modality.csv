@@ -1,0 +1,4 @@
+modality,n,agreement_pct,golden_correct_pct,judge_pass_pct
+image,40,97.5,95.0,97.5
+table,60,100.0,91.7,91.7
+text,50,72.0,70.0,94.0

@@ -1,0 +1,8 @@
+variant,queries,P50_s,P95_s,max_s,FR3 (P95 < 90 s)
+f_string,30,0.923,1.538,2.147,PASS
+jinja2,30,0.758,1.053,1.085,PASS
+page_baseline,12,0.791,1.222,1.359,PASS
+react_create,30,0.629,1.048,1.073,PASS
+three_shot,30,0.845,1.37,5.547,PASS
+zero_shot,78,0.786,1.317,2.776,PASS
+ALL,210,0.792,1.281,5.547,PASS

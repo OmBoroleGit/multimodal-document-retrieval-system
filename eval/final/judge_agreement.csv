@@ -1,0 +1,2 @@
+n_answers,golden_correct_%,judge_pass_%,agreement_%,cohen_kappa,both_pass,golden_only,judge_only,both_fail
+150,85.3,94.0,90.0,0.471,127,1,14,8
