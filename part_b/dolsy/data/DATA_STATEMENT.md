@@ -16,6 +16,4 @@ process, not a copy of internal policy.
 **Sensitive content.** Some cases describe intimate products that are misclassified on purpose (the main detection
 problem). Their text uses clinical, non-explicit wording.
 
-**Composition.** TODO(Dolsy): paste the output of `python check_golden.py` (decisions, reason codes, tags, number of
-edge cases) and describe how cases were written (e.g. modelled on common listing mistakes, no copying of real
-listings).
+**Composition.** 34 cases: BLOCK 20, GO_LIVE 8, NEEDS_FIX 4, HOLD_FOR_REVIEW 2; 13 categories; 20 edge cases (misclassified restricted items, ambiguous listings, counterfeit wording, a prompt injection, a gram/kg typo, HSN in the description or malformed, weights at the 25 kg limit, 2 Arabic-only listings). Each case was written by the author from listing patterns seen on the lane, not copied from real listings; decisions and reason codes are derived from `config/rules.yaml` by `tools/build_golden.py` and validated against the output schemas by `check_golden.py`.

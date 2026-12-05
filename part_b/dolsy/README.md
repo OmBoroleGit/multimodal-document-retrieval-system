@@ -64,14 +64,14 @@ python token_count.py                                    # token budget table
 python -m baselines.keyword_baseline                     # keyword baseline
 python -m eval.evaluate --model mock --golden tests/fixtures/dummy_cases.jsonl   # harness check
 
-python -m eval.evaluate --model qwen3.6-27b                # isolated: each prompt gets gold upstream inputs
+python -m eval.evaluate --model qwen3.8-27b                # isolated: each prompt gets gold upstream inputs
 python -m eval.evaluate --model gpt-oss-20b
 python -m eval.evaluate --model deepseek-r1-8b-local   # needs `ollama serve` running
-python -m eval.evaluate --model qwen3.6-27b --mode e2e     # errors propagate through the chain
+python -m eval.evaluate --model qwen3.8-27b --mode e2e     # errors propagate through the chain
 
 # prompt v1 -> v2 comparison
-python -m eval.evaluate --model qwen3.6-27b --versions compliance_classifier=1.0.0
-python -m eval.evaluate --model qwen3.6-27b --versions compliance_classifier=1.1.0
+python -m eval.evaluate --model qwen3.8-27b --versions compliance_classifier=1.0.0
+python -m eval.evaluate --model qwen3.8-27b --versions compliance_classifier=1.1.0
 ```
 
 Each run writes `runs/<model>_<mode>_<timestamp>/results.jsonl`, `summary.json` and `run_meta.json`
@@ -119,3 +119,8 @@ JSON mode) live in `model_variants` inside the prompt file, not in code.
 ```
 
 See `tests/fixtures/dummy_cases.jsonl` for three complete examples.
+
+
+## Declaration of AI assistance
+
+Claude (Anthropic) was used as a coding and writing assistant: boilerplate code (registry loader, evaluation harness with resume and rescoring, metrics, tests), formatting the author's case descriptions into YAML, and drafting the report from the results. The business rules, golden-set cases and labels, and the analysis are the author's own work.

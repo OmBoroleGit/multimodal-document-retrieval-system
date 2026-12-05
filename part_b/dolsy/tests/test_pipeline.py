@@ -75,7 +75,7 @@ def test_registry_loads_and_renders_every_prompt():
     reg = Registry()
     listed = reg.list()
     assert set(listed) == {"listing_extractor", "compliance_classifier", "golive_decision", "seller_message"}
-    spec = reg.get("listing_extractor", model="qwen3.6-27b")
+    spec = reg.get("listing_extractor", model="qwen3.8-27b")
     msgs = reg.render(spec, ExtractorInput(**{k: CASES[0]["input"][k] for k in ExtractorInput.model_fields if k in CASES[0]["input"]}))
     assert msgs[0]["role"] == "system" and msgs[1]["content"].endswith("/no_think")
     with pytest.raises(KeyError):

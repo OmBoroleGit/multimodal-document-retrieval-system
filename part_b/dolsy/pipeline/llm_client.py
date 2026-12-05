@@ -68,10 +68,11 @@ class ChatClient:
         self._last = 0.0
 
     def chat(self, messages, params: dict, json_mode: bool, extra_body: dict) -> CallResult:
-        body = {"model": self.model["model_id"], "messages": messages, "seed": self.seed, **params, **extra_body}
+        body = {"model": self.model["model_id"], "messages": messages, "seed": self.seed, **params,
+                **self.model.get("extra_body", {}), **extra_body}
         if json_mode and self.supports_json_mode:
             body["response_format"] = {"type": "json_object"}
-        for attempt in range(5):
+        for attempt in range(10):
             wait = self.min_interval - (time.monotonic() - self._last)
             if wait > 0:
                 time.sleep(wait)
@@ -79,9 +80,16 @@ class ChatClient:
             t0 = time.perf_counter()
             r = self.http.post(self.url, headers=self.headers, json=body)
             low = r.text.lower()
-            if r.status_code == 429 and ("per-day" in low or "per day" in low or "86400" in low or attempt >= 2):
-                raise RateLimitExhausted(r.text[:300])
-            if r.status_code in (429, 500, 502, 503) and attempt < 4:
+            if r.status_code == 429:
+                # a daily cap ends the run (resume later); a per-minute cap just needs a short wait
+                if "per day" in low or "per-day" in low or "(tpd)" in low or "(rpd)" in low or "86400" in low:
+                    raise RateLimitExhausted(r.text[:300])
+                m = re.search(r"try again in (?:(\d+)m)?([\d.]+)(ms|s)", low)
+                secs = (int(m.group(1) or 0) * 60 + float(m.group(2)) / (1000 if m.group(3) == "ms" else 1)) if m else 20
+                if attempt == 9:
+                    raise RateLimitExhausted(r.text[:300])
+                time.sleep(min(secs + 1, 120)); continue
+            if r.status_code in (500, 502, 503) and attempt < 9:
                 time.sleep(min(60, 2 ** attempt * 3)); continue
             r.raise_for_status()
             data = r.json()

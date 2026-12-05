@@ -11,7 +11,7 @@ changelog:
   - {version: 1.0.0, date: 2026-12-02, change: First version.}
 
 model_variants:
-  qwen3.6-27b: {user_suffix: "/no_think", strip_think_tags: true}
+  qwen3.8-27b: {user_suffix: "/no_think", strip_think_tags: true}
   gpt-oss-20b: {extra_body: {reasoning_effort: low}}
   deepseek-v3.1: {strip_think_tags: true}
   deepseek-v3-free: {strip_think_tags: true}

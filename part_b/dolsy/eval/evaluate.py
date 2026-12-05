@@ -66,7 +66,16 @@ def main(argv=None):
     ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--limit", type=int)
     ap.add_argument("--out")
+    ap.add_argument("--stages", nargs="*", help="isolated mode: only call these prompts; reuse the rest from --base")
+    ap.add_argument("--base", help="earlier run folder whose results are reused for the stages not called")
     a = ap.parse_args(argv)
+    skip, base = frozenset(), {}
+    if a.stages:
+        if a.mode != "isolated" or not a.base:
+            ap.error("--stages needs --mode isolated and --base <earlier run folder>")
+        skip = frozenset(set(STAGES) - set(a.stages))
+        base = {json.loads(l)["case_id"]: json.loads(l) for l in
+                (Path(a.base) / "results.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()}
 
     cases = [json.loads(l) for l in Path(a.golden).read_text(encoding="utf-8").splitlines() if l.strip()]
     if a.limit:
@@ -80,20 +89,52 @@ def main(argv=None):
 
     out = Path(a.out or ROOT / "runs" / f"{a.model}_{a.mode}_{datetime.now():%Y%m%d_%H%M%S}")
     out.mkdir(parents=True, exist_ok=True)
-    records = []
-    with open(out / "results.jsonl", "w", encoding="utf-8") as fh:
+    res_path = out / "results.jsonl"
+    done = {}
+    if res_path.exists():                                  # resume: keep every case that already scored
+        prev = [json.loads(l) for l in res_path.read_text(encoding="utf-8").splitlines() if l.strip()]
+        done = {r["case_id"]: r for r in prev if "harness_error" not in r}
+        if prev:
+            bak = out / f"results.backup_{datetime.now():%Y%m%d_%H%M%S}.jsonl"
+            bak.write_text(res_path.read_text(encoding="utf-8"), encoding="utf-8")
+            print(f"Resuming: {len(done)} case(s) already done, kept; backup -> {bak.name}")
+    records, fatal = [], None
+    tmp = out / "results.jsonl.tmp"
+    with open(tmp, "w", encoding="utf-8") as fh:
         for case in tqdm(cases, desc=a.model):
-            try:
-                stages = run_case(case, client, reg, versions, mode=a.mode)
+            if case["case_id"] in done:
+                rec = done[case["case_id"]]
+                records.append(rec)
+                fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+                continue
+            if fatal:                                      # stop calling the API after a key or quota error
                 rec = {"case_id": case["case_id"], "tags": case.get("tags", []), "expected": case["expected"],
-                       "stages": {k: _serialise(v) for k, v in stages.items()}}
+                       "stages": {}, "harness_error": f"not run: {fatal}"}
+                records.append(rec)
+                fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+                continue
+            try:
+                stages = run_case(case, client, reg, versions, mode=a.mode, skip=skip)
+                ser = {k: _serialise(v) for k, v in stages.items()}
+                for pid in skip:                                    # reused stage results, same order as STAGES
+                    ser[pid] = base[case["case_id"]]["stages"][pid]
+                ser = {pid: ser[pid] for pid in STAGES if pid in ser}
+                rec = {"case_id": case["case_id"], "tags": case.get("tags", []), "expected": case["expected"],
+                       "stages": ser}
             except Exception as e:                                       # network or harness error: keep going
                 rec = {"case_id": case["case_id"], "tags": case.get("tags", []), "expected": case["expected"],
                        "stages": {}, "harness_error": repr(e)[:500]}
+                msg = repr(e)
+                if "401" in msg or "403" in msg or "RateLimitExhausted" in msg:
+                    fatal = msg[:160]
+                    print(f"\nStopping API calls: {fatal}")
             records.append(rec)
             fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    tmp.replace(res_path)
 
     used = {pid: reg.get(pid, versions.get(pid)).version for pid in STAGES}
+    if skip:
+        used.update({pid: f"reused from {Path(a.base).name}" for pid in skip})
     meta = {"model": a.model, **meta_model, "mode": a.mode, "seed": a.seed, "prompt_versions": used,
             "golden": Path(a.golden).name, "n_cases": len(cases), "git_commit": _git_commit(),
             "started": out.name, "harness_errors": sum("harness_error" in r for r in records)}

@@ -69,7 +69,7 @@
     weight_kg: 0.2
     pft: fitness_accessory
     pft_typical_weight_kg: 0.5
-  truth: {product_type: intimate wellness trainer, hsn: "950691", category: intimate_wellness, confidence: 0.85,
+  truth: {product_type: intimate wellness trainer, hsn: "950691", pack_quantity: 3, category: intimate_wellness, confidence: 0.85,
           evidence: "pelvic floor trainer, for intimate wellness, discreet storage"}
 
 - id: GC-005

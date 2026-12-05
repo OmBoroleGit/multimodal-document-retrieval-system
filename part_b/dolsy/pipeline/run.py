@@ -14,13 +14,16 @@ from .rules_engine import compute_weight
 STAGES = ["listing_extractor", "compliance_classifier", "golive_decision", "seller_message"]
 
 
-def run_case(case: dict, client, reg, versions: dict[str, str | None], mode: str = "isolated") -> dict:
+def run_case(case: dict, client, reg, versions: dict[str, str | None], mode: str = "isolated",
+             skip: frozenset = frozenset()) -> dict:
     listing = ListingInput(**case["input"])
     gold = case.get("expected", {})
     out: dict = {}
     model = client.name
 
     def stage(pid, inp, context=None, mock_output=None):
+        if pid in skip:                         # reused from a base run (isolated mode only)
+            return None
         spec = reg.get(pid, version=versions.get(pid), model=model)
         if isinstance(client, MockClient):
             client.next_output = mock_output
@@ -32,7 +35,7 @@ def run_case(case: dict, client, reg, versions: dict[str, str | None], mode: str
     r1 = stage("listing_extractor",
                ExtractorInput(**listing.model_dump(include=set(ExtractorInput.model_fields))),
                mock_output=gold.get("extractor"))
-    ext = ExtractorOutput(**gold["extractor"]) if mode == "isolated" and "extractor" in gold else r1.output
+    ext = ExtractorOutput(**gold["extractor"]) if mode == "isolated" and "extractor" in gold else (r1.output if r1 else None)
     if ext is None:
         return out
 
