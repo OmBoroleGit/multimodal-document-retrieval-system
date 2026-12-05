@@ -1,0 +1,8 @@
+pydantic>=2.5
+PyYAML>=6.0
+Jinja2>=3.1
+requests>=2.31
+pytest>=8.0
+# optional, for exact token counts in token_count.py (either one):
+# transformers>=4.51      # Qwen tokenizer (needs Hugging Face access)
+# tiktoken>=0.7           # o200k_base, close to the gpt-oss tokenizer

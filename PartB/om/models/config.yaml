@@ -1,0 +1,69 @@
+# Default setup: free, local-style inference with Ollama (on a free Google Colab GPU, see colab/PART_B_Colab.ipynb,
+# or on your own machine with >= 16 GB RAM/VRAM). One entry per model; the key is what you pass to --model.
+#
+# Quantisation and hardware below come from the Colab run (nvidia-smi and `ollama show`). If you re-run on other
+# hardware, update them: the report must state quantisation, hardware and context window.
+#
+# Hosted alternatives (Groq, OpenRouter) are in models/config.hosted.yaml; use them with --config.
+
+defaults:
+  seed: 42            # sent with every request; temperature comes from each prompt's default_params / variant
+  timeout_s: 600      # reasoning models on a small GPU can take minutes per call
+  http_retries: 3     # transport-level retries only (429/5xx); these are not counted as validation repairs
+
+models:
+  qwen3-14b:
+    family: qwen
+    backend: openai_compat
+    provider: ollama
+    base_url: http://localhost:11434/v1
+    api_key_env: ""
+    model_name: "qwen3:14b"
+    params_billion: 14.8   # as reported by `ollama show`
+    quantisation: "Q4_K_M (from `ollama show qwen3:14b`)"
+    hardware: "Google Colab free tier, NVIDIA Tesla T4, 15360 MiB VRAM (nvidia-smi), served with Ollama"
+    licence: "Apache-2.0 (verify on the model card)"
+    context_window: "12288 tokens (set with OLLAMA_CONTEXT_LENGTH in the notebook)"
+    price_per_1m_input_usd: 0.0
+    price_per_1m_output_usd: 0.0
+
+  deepseek-r1-distill-qwen-14b:
+    family: deepseek
+    backend: openai_compat
+    provider: ollama
+    base_url: http://localhost:11434/v1
+    api_key_env: ""
+    model_name: "deepseek-r1:14b"   # this Ollama tag is DeepSeek-R1-Distill-Qwen-14B
+    params_billion: 14.8
+    quantisation: "Q4_K_M (from `ollama show deepseek-r1:14b`)"
+    hardware: "Google Colab free tier, NVIDIA Tesla T4, 15360 MiB VRAM (nvidia-smi), served with Ollama"
+    licence: "MIT (verify on the model card)"
+    context_window: "12288 tokens (set with OLLAMA_CONTEXT_LENGTH in the notebook)"
+    price_per_1m_input_usd: 0.0
+    price_per_1m_output_usd: 0.0
+
+  gpt-oss-20b:
+    family: openai-oss
+    backend: openai_compat
+    provider: ollama
+    base_url: http://localhost:11434/v1
+    api_key_env: ""
+    model_name: "gpt-oss:20b"
+    params_billion: 20.9
+    quantisation: "MXFP4 as shipped (from `ollama show gpt-oss:20b`)"
+    hardware: "Google Colab free tier, NVIDIA Tesla T4, 15360 MiB VRAM (nvidia-smi), served with Ollama"
+    licence: "Apache-2.0 (verify on the model card)"
+    context_window: "12288 tokens (set with OLLAMA_CONTEXT_LENGTH in the notebook)"
+    price_per_1m_input_usd: 0.0
+    price_per_1m_output_usd: 0.0
+
+  # Harness smoke test only. Produces simulated outputs; never report these numbers.
+  mock:
+    family: mock
+    backend: mock
+    provider: none
+    model_name: mock
+    quantisation: n/a
+    hardware: n/a
+    price_per_1m_input_usd: 0.0
+    price_per_1m_output_usd: 0.0

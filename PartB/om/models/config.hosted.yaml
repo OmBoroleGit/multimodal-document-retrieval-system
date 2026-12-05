@@ -1,0 +1,62 @@
+# Hosted alternatives. Use with:  python eval/evaluate.py --config models/config.hosted.yaml --model <key>
+# Checked on 3 Dec 2026. Names, limits and prices change, so re-check them before you run.
+#
+# * gpt-oss-20b on Groq: FREE, no card needed as far as the docs show, but rate-limited (the docs list about
+#   8K tokens per minute and 200K tokens per day for this model, so a full run takes a day or two; the
+#   min_interval_s setting below spaces the calls out). Set GROQ_API_KEY (console.groq.com).
+# * qwen3-14b and deepseek-v3 on OpenRouter: PAID (cents). OpenRouter's free ":free" models are capped at
+#   50 requests per day without purchased credits, which is too small for this evaluation.
+#   DeepSeek R1 distills were no longer served on OpenRouter on 3 Dec 2026, so DeepSeek-V3 (allowed by the
+#   brief, constraint 13) is listed instead. Set OPENROUTER_API_KEY.
+
+defaults:
+  seed: 42
+  timeout_s: 180
+  http_retries: 6      # retries honour the provider's Retry-After header (capped at 60 s)
+
+models:
+  gpt-oss-20b:
+    family: openai-oss
+    backend: openai_compat
+    provider: groq
+    base_url: https://api.groq.com/openai/v1
+    api_key_env: GROQ_API_KEY
+    model_name: "openai/gpt-oss-20b"
+    min_interval_s: 20   # keeps a ~3K-token prompt under the per-minute token limit
+    params_billion: 20
+    quantisation: "provider-hosted, not disclosed"
+    hardware: "provider-hosted (Groq)"
+    licence: "Apache-2.0 (verify on the model card)"
+    context_window: "131K as listed by the provider"
+    price_per_1m_input_usd: 0.0
+    price_per_1m_output_usd: 0.0
+
+  qwen3-14b:
+    family: qwen
+    backend: openai_compat
+    provider: openrouter
+    base_url: https://openrouter.ai/api/v1
+    api_key_env: OPENROUTER_API_KEY
+    model_name: "qwen/qwen3-14b"
+    params_billion: 14
+    quantisation: "provider-hosted, not disclosed"
+    hardware: "provider-hosted (OpenRouter)"
+    licence: "Apache-2.0 (verify on the model card)"
+    context_window: "41K as listed on OpenRouter"
+    price_per_1m_input_usd: 0.12
+    price_per_1m_output_usd: 0.24
+
+  deepseek-v3:
+    family: deepseek
+    backend: openai_compat
+    provider: openrouter
+    base_url: https://openrouter.ai/api/v1
+    api_key_env: OPENROUTER_API_KEY
+    model_name: "deepseek/deepseek-chat"
+    params_billion: 671   # mixture of experts, about 37B active parameters per token
+    quantisation: "provider-hosted, not disclosed"
+    hardware: "provider-hosted (OpenRouter)"
+    licence: "MIT code, DeepSeek model licence (verify on the model card)"
+    context_window: "164K as listed on OpenRouter"
+    price_per_1m_input_usd: 0.28
+    price_per_1m_output_usd: 0.97
