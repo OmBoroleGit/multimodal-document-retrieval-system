@@ -140,13 +140,13 @@ The answer generator uses a minimum evidence-score threshold of 0.015.
 
 ## 8. Evaluation Methodology
 
-> **Final results:** `eval/final/RESULTS.md`, produced by `notebooks/03_end_to_end.ipynb`. The tables in this section are the first run (1 Dec 2026, 15 questions, before the annual-revenue fix).
+The final evaluation uses a golden set of **30 hand-checked questions** (10 text, 12 table, 8 image) and five prompt variants, giving 150 live runs. Final results are in `eval/final/RESULTS.md`, produced by `notebooks/03_end_to_end.ipynb`, and summarised in the section "Final evaluation (notebook 03)" below. The failure analysis covers three of those questions (G020, G003, G016).
 
-The golden evaluation set contains 15 questions: 5 text-oriented, 5 table-oriented, and 5 image-oriented questions.
+### Earlier run (1 Dec 2026, first 15 questions)
 
-Five prompt variants were evaluated against the same 15 questions, producing 75 live evaluation runs.
+The tables in this subsection are kept as a record of the first run, made on the first 15 golden questions before the annual-revenue fix: 5 prompt variants × 15 questions = 75 runs. They are superseded by the final results.
 
-### Prompt Variant Results
+#### Prompt Variant Results
 
 | Variant | Citation | Refusal | Manual correctness | Numeric match | Latency (s) |
 |---|---:|---:|---:|---:|---:|
@@ -156,7 +156,7 @@ Five prompt variants were evaluated against the same 15 questions, producing 75 
 | Jinja2 | 80.00% | 20.00% | 73.33% | 73.33% | 6.629 |
 | ReAct-style | 86.67% | 13.33% | 66.67% | 66.67% | 6.844 |
 
-### Overall Results
+#### Overall Results
 
 | Metric | Result |
 |---|---:|
@@ -167,7 +167,7 @@ Five prompt variants were evaluated against the same 15 questions, producing 75 
 | Manual correctness | 69.33% |
 | Improved numeric match rate | 69.33% |
 
-### Improved Numeric Evaluation
+#### Improved Numeric Evaluation
 
 The script eval/score_prompt_ablation.py implements an improved numeric matching method. It handles number words, financial units, percentages, numerical ranges, and equivalent quantities expressed at different scales.
 
@@ -178,7 +178,7 @@ The script eval/score_prompt_ablation.py implements an improved numeric matching
 
 The improved scorer recovered 15 previously missed manually correct cases without regressions on this evaluation dataset. It achieved 100% agreement with the manual labels on these 75 responses. This is dataset-specific agreement, not a general guarantee of scoring accuracy.
 
-### Post-Fix Validation
+#### Post-Fix Validation
 
 | Test | Expected | Actual | Status |
 |---|---|---|---|
@@ -187,15 +187,16 @@ The improved scorer recovered 15 previously missed manually correct cases withou
 | G008 | €683.8 million | €683.8 million | PASS |
 | G013 | €590.7 million | €590.7 million | PASS |
 
-All four targeted post-fix validation cases passed.
+All four targeted post-fix validation cases passed in this spot check on 2 Dec. In the final 30-question run, G003 was answered wrongly by all five prompts (19.9% instead of 15.7%); it is one of the three failure-analysis cases.
 
 ### Evaluation Limitations
 
-- The evaluation set contains only 15 questions.
-- Model and API behaviour can affect results.
+- The golden set has 30 questions (10 text, 12 table, 8 image); a larger set would give tighter estimates.
+- The whole-page token baseline and the 5-run consistency test used a fixed stratified sample of 12 questions because of the Groq free-tier daily token limit.
+- Consistency was measured for the production (zero-shot) prompt only.
+- Model and API behaviour can affect results; Groq does not guarantee identical wording at temperature 0 with a fixed seed.
 - Citation presence does not independently establish citation correctness.
 - Numeric matching is heuristic and may miss contextual errors.
-- Manual correctness labels depend on the selected questions and evaluation criteria.
 
 ## 9. Setup and Execution
 
