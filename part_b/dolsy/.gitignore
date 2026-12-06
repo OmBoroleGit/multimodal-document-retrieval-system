@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+runs/mock*/
+runs/kw/
+.DS_Store
+!data/
+# run housekeeping: backups, partial files and early smoke tests
+runs/*/results.backup_*.jsonl
+runs/*/*.tmp
+runs/gpt-oss-20b_isolated_*/
+runs/qwen3.6-27b_isolated_*/
+runs/qwen3.8-27b_isolated_*/
+runs/test_deepseek_local/

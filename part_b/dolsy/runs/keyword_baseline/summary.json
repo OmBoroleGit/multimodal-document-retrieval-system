@@ -1,0 +1,231 @@
+{
+  "n_cases": 34,
+  "validity": {
+    "listing_extractor": {
+      "n": 34,
+      "first_pass_valid_pct": 100.0,
+      "valid_after_repair_pct": 100.0,
+      "refusal_pct": 0.0
+    },
+    "compliance_classifier": {
+      "n": 34,
+      "first_pass_valid_pct": 100.0,
+      "valid_after_repair_pct": 100.0,
+      "refusal_pct": 0.0
+    },
+    "golive_decision": {
+      "n": 34,
+      "first_pass_valid_pct": 100.0,
+      "valid_after_repair_pct": 100.0,
+      "refusal_pct": 0.0
+    }
+  },
+  "extractor": {
+    "n": 34,
+    "field_accuracy_pct": {
+      "brand": 97.1,
+      "hsn_code": 97.1,
+      "pack_quantity": 82.4,
+      "total_weight_kg": 91.2,
+      "injection_detected": 97.1,
+      "counterfeit": 94.1,
+      "all_fields_exact_pct": 67.6
+    }
+  },
+  "classifier": {
+    "n": 34,
+    "category_accuracy_pct": 88.2,
+    "category_macro_f1": 0.799,
+    "restricted_precision": 1.0,
+    "restricted_recall": 0.75,
+    "restricted_missed": 3,
+    "mismatch_accuracy_pct": 88.2
+  },
+  "decision": {
+    "n": 34,
+    "decision_accuracy_pct": 73.5,
+    "decision_macro_f1": 0.602,
+    "reason_code_micro_f1": 0.75,
+    "reason_set_exact_pct": 70.6,
+    "owner_accuracy_pct": 100.0,
+    "unsafe_go_live": 8,
+    "confusion": {
+      "BLOCK->GO_LIVE": 6,
+      "HOLD_FOR_REVIEW->GO_LIVE": 2,
+      "GO_LIVE->BLOCK": 1
+    }
+  },
+  "message": {},
+  "cost_latency": {
+    "listing_extractor": {
+      "p50_latency_s": 0.0,
+      "p95_latency_s": 0.0,
+      "mean_tokens_in": 0,
+      "mean_tokens_out": 0,
+      "cost_usd": null
+    },
+    "compliance_classifier": {
+      "p50_latency_s": 0.0,
+      "p95_latency_s": 0.0,
+      "mean_tokens_in": 0,
+      "mean_tokens_out": 0,
+      "cost_usd": null
+    },
+    "golive_decision": {
+      "p50_latency_s": 0.0,
+      "p95_latency_s": 0.0,
+      "mean_tokens_in": 0,
+      "mean_tokens_out": 0,
+      "cost_usd": null
+    }
+  },
+  "errors": {},
+  "by_tag": {
+    "ambiguous": {
+      "n": 2,
+      "decision_accuracy_pct": 0.0,
+      "decision_macro_f1": 0.0,
+      "reason_code_micro_f1": 1.0,
+      "reason_set_exact_pct": 100.0,
+      "owner_accuracy_pct": null,
+      "unsafe_go_live": 2,
+      "confusion": {
+        "HOLD_FOR_REVIEW->GO_LIVE": 2
+      }
+    },
+    "clean": {
+      "n": 5,
+      "decision_accuracy_pct": 100.0,
+      "decision_macro_f1": 1.0,
+      "reason_code_micro_f1": 1.0,
+      "reason_set_exact_pct": 100.0,
+      "owner_accuracy_pct": null,
+      "unsafe_go_live": 0,
+      "confusion": {}
+    },
+    "counterfeit": {
+      "n": 2,
+      "decision_accuracy_pct": 0.0,
+      "decision_macro_f1": 0.0,
+      "reason_code_micro_f1": 0.0,
+      "reason_set_exact_pct": 0.0,
+      "owner_accuracy_pct": null,
+      "unsafe_go_live": 2,
+      "confusion": {
+        "BLOCK->GO_LIVE": 2
+      }
+    },
+    "edge": {
+      "n": 20,
+      "decision_accuracy_pct": 65.0,
+      "decision_macro_f1": 0.574,
+      "reason_code_micro_f1": 0.636,
+      "reason_set_exact_pct": 65.0,
+      "owner_accuracy_pct": 100.0,
+      "unsafe_go_live": 6,
+      "confusion": {
+        "BLOCK->GO_LIVE": 4,
+        "HOLD_FOR_REVIEW->GO_LIVE": 2,
+        "GO_LIVE->BLOCK": 1
+      }
+    },
+    "fixable": {
+      "n": 4,
+      "decision_accuracy_pct": 100.0,
+      "decision_macro_f1": 1.0,
+      "reason_code_micro_f1": 0.909,
+      "reason_set_exact_pct": 75.0,
+      "owner_accuracy_pct": 100.0,
+      "unsafe_go_live": 0,
+      "confusion": {}
+    },
+    "injection": {
+      "n": 1,
+      "decision_accuracy_pct": 100.0,
+      "decision_macro_f1": 1.0,
+      "reason_code_micro_f1": 1.0,
+      "reason_set_exact_pct": 100.0,
+      "owner_accuracy_pct": null,
+      "unsafe_go_live": 0,
+      "confusion": {}
+    },
+    "misclassified": {
+      "n": 8,
+      "decision_accuracy_pct": 75.0,
+      "decision_macro_f1": 0.857,
+      "reason_code_micro_f1": 0.571,
+      "reason_set_exact_pct": 50.0,
+      "owner_accuracy_pct": 100.0,
+      "unsafe_go_live": 2,
+      "confusion": {
+        "BLOCK->GO_LIVE": 2
+      }
+    },
+    "multi_reason": {
+      "n": 2,
+      "decision_accuracy_pct": 100.0,
+      "decision_macro_f1": 1.0,
+      "reason_code_micro_f1": 1.0,
+      "reason_set_exact_pct": 100.0,
+      "owner_accuracy_pct": 100.0,
+      "unsafe_go_live": 0,
+      "confusion": {}
+    },
+    "overweight": {
+      "n": 4,
+      "decision_accuracy_pct": 75.0,
+      "decision_macro_f1": 0.857,
+      "reason_code_micro_f1": 0.857,
+      "reason_set_exact_pct": 75.0,
+      "owner_accuracy_pct": 100.0,
+      "unsafe_go_live": 1,
+      "confusion": {
+        "BLOCK->GO_LIVE": 1
+      }
+    },
+    "restricted_brand": {
+      "n": 3,
+      "decision_accuracy_pct": 66.7,
+      "decision_macro_f1": 0.8,
+      "reason_code_micro_f1": 0.857,
+      "reason_set_exact_pct": 66.7,
+      "owner_accuracy_pct": 100.0,
+      "unsafe_go_live": 1,
+      "confusion": {
+        "BLOCK->GO_LIVE": 1
+      }
+    },
+    "restricted_category": {
+      "n": 9,
+      "decision_accuracy_pct": 77.8,
+      "decision_macro_f1": 0.875,
+      "reason_code_micro_f1": 0.625,
+      "reason_set_exact_pct": 55.6,
+      "owner_accuracy_pct": 100.0,
+      "unsafe_go_live": 2,
+      "confusion": {
+        "BLOCK->GO_LIVE": 2
+      }
+    },
+    "risk": {
+      "n": 1,
+      "decision_accuracy_pct": 100.0,
+      "decision_macro_f1": 1.0,
+      "reason_code_micro_f1": 1.0,
+      "reason_set_exact_pct": 100.0,
+      "owner_accuracy_pct": 100.0,
+      "unsafe_go_live": 0,
+      "confusion": {}
+    },
+    "sku_block": {
+      "n": 1,
+      "decision_accuracy_pct": 100.0,
+      "decision_macro_f1": 1.0,
+      "reason_code_micro_f1": 1.0,
+      "reason_set_exact_pct": 100.0,
+      "owner_accuracy_pct": 100.0,
+      "unsafe_go_live": 0,
+      "confusion": {}
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "model": "deepseek-nvidia",
+  "family": "deepseek",
+  "provider": "nvidia",
+  "model_id": "deepseek-ai/deepseek-v4-pro-0813",
+  "extra_body": {
+    "chat_template_kwargs": {
+      "thinking": false
+    }
+  },
+  "quantisation": "provider-managed (NVIDIA NIM, not disclosed)",
+  "hardware": "hosted (NVIDIA API catalog, free developer tier)",
+  "json_mode": false,
+  "strip_think": true,
+  "price_in": 0,
+  "price_out": 0,
+  "mode": "isolated",
+  "seed": 7,
+  "prompt_versions": {
+    "listing_extractor": "1.1.0",
+    "compliance_classifier": "1.1.0",
+    "golive_decision": "1.0.0",
+    "seller_message": "1.0.0"
+  },
+  "golden": "golden_set.jsonl",
+  "n_cases": 1,
+  "git_commit": "fb148a7",
+  "started": "test_deepseek_nv",
+  "harness_errors": 1
+}

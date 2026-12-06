@@ -1,0 +1,91 @@
+# Endpoints, models and run metadata (provider, quantisation, hardware are reported in each run).
+providers:
+  groq:
+    base_url: https://api.groq.com/openai/v1
+    api_key_env: GROQ_API_KEY
+    min_interval_s: 25         # free tier: about 7,000 input tokens per minute; each call sends ~3,500
+  openrouter:
+    base_url: https://openrouter.ai/api/v1
+    api_key_env: OPENROUTER_API_KEY
+    min_interval_s: 3.5      # free models allow 20 requests/minute
+    timeout_s: 300
+  github:                    # GitHub Models: free with a GitHub account (token with models:read)
+    base_url: https://models.github.ai/inference
+    api_key_env: GITHUB_TOKEN
+    min_interval_s: 7          # free tier allows only a few requests per minute
+    timeout_s: 300
+  nvidia:                    # NVIDIA build.nvidia.com free developer API (no card); about 40 requests/min
+    base_url: https://integrate.api.nvidia.com/v1
+    api_key_env: NVIDIA_API_KEY
+    min_interval_s: 2
+    timeout_s: 300
+  ollama:
+    base_url: http://localhost:11434/v1
+    api_key_env: null
+    timeout_s: 1200          # a local 8B model on an 8 GB laptop can take several minutes per answer
+
+models:
+  qwen3.8-27b:
+    family: qwen
+    provider: groq
+    model_id: qwen/qwen3.8-27b
+    quantisation: provider-managed (not disclosed)
+    hardware: Groq LPU (hosted)
+    price_in: null
+    price_out: null
+  gpt-oss-20b:
+    family: gpt-oss
+    provider: groq
+    model_id: openai/gpt-oss-20b
+    quantisation: provider-managed (not disclosed)
+    hardware: Groq LPU (hosted)
+    price_in: null
+    price_out: null
+  deepseek-nvidia:                    # DeepSeek via NVIDIA's free API catalog
+    family: deepseek
+    provider: nvidia
+    model_id: deepseek-ai/deepseek-v4-pro-0813
+    extra_body: {chat_template_kwargs: {thinking: false}}   # non-thinking mode, as on the model page
+    quantisation: provider-managed (NVIDIA NIM, not disclosed)
+    hardware: hosted (NVIDIA API catalog, free developer tier)
+    json_mode: false
+    strip_think: true
+    price_in: 0
+    price_out: 0
+  deepseek-v3-github:                 # main DeepSeek option (free, hosted by GitHub Models)
+    family: deepseek
+    provider: github
+    model_id: deepseek/DeepSeek-V3-0324
+    quantisation: provider-managed (Azure AI Foundry, not disclosed)
+    hardware: hosted (GitHub Models free tier)
+    json_mode: false
+    strip_think: true
+    price_in: 0
+    price_out: 0
+  deepseek-r1-1.5b-local:              # DeepSeek fallback: hosted DeepSeek unavailable on the free tiers (NVIDIA 404/410)
+    family: deepseek
+    provider: ollama
+    model_id: deepseek-r1-1.5b-8k        # deepseek-r1:1.5b with an 8K context window (models/Modelfile.deepseek)
+    quantisation: Q4_K_M (Ollama default build)
+    hardware: "MacBook Air 13-inch (2024), Apple M3, 8 GB unified memory, local via Ollama"
+    json_mode: false
+    strip_think: true
+    extra_body: {max_tokens: 3000}       # room for R1's reasoning before the JSON answer
+    price_in: 0
+    price_out: 0
+  deepseek-r1-8b-local:
+    family: deepseek
+    provider: ollama
+    model_id: deepseek-r1:8b
+    quantisation: Q4_K_M (Ollama default build)
+    hardware: "MacBook Air 13-inch (2024), Apple M3, 8 GB unified memory; timed out, over 20 min per answer"
+    price_in: 0
+    price_out: 0
+  deepseek-v3-free:
+    family: deepseek
+    provider: openrouter
+    model_id: deepseek/deepseek-chat-v3:free
+    quantisation: provider-dependent
+    hardware: hosted (free endpoint)
+    price_in: 0
+    price_out: 0

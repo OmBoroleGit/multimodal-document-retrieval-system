@@ -1,0 +1,28 @@
+{
+  "model": "deepseek-r1-1.5b-local",
+  "family": "deepseek",
+  "provider": "ollama",
+  "model_id": "deepseek-r1-1.5b-8k",
+  "quantisation": "Q4_K_M (Ollama default build)",
+  "hardware": "MacBook Air 13-inch (2024), Apple M3, 8 GB unified memory, local via Ollama",
+  "json_mode": false,
+  "strip_think": true,
+  "extra_body": {
+    "max_tokens": 3000
+  },
+  "price_in": 0,
+  "price_out": 0,
+  "mode": "isolated",
+  "seed": 7,
+  "prompt_versions": {
+    "listing_extractor": "1.2.0",
+    "compliance_classifier": "1.1.0",
+    "golive_decision": "1.0.0",
+    "seller_message": "1.0.0"
+  },
+  "golden": "golden_set.jsonl",
+  "n_cases": 34,
+  "git_commit": "fb148a7",
+  "started": "deepseek_v1.2",
+  "harness_errors": 0
+}

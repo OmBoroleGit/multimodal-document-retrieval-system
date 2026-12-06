@@ -1,0 +1,15 @@
+{
+  "n_cases": 2,
+  "validity": {},
+  "extractor": {},
+  "classifier": {},
+  "decision": {},
+  "message": {},
+  "cost_latency": {},
+  "errors": {},
+  "by_tag": {
+    "clean": {},
+    "edge": {},
+    "overweight": {}
+  }
+}

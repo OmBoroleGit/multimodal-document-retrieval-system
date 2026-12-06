@@ -1,0 +1,24 @@
+{
+  "model": "gpt-oss-20b",
+  "family": "gpt-oss",
+  "provider": "groq",
+  "model_id": "openai/gpt-oss-20b",
+  "quantisation": "provider-managed (not disclosed)",
+  "hardware": "Groq LPU (hosted)",
+  "price_in": null,
+  "price_out": null,
+  "mode": "isolated",
+  "seed": 7,
+  "prompt_versions": {
+    "listing_extractor": "1.1.0",
+    "compliance_classifier": "1.1.0",
+    "golive_decision": "reused from gptoss_v1_relabel",
+    "seller_message": "reused from gptoss_v1_relabel"
+  },
+  "golden": "golden_set.jsonl",
+  "n_cases": 34,
+  "git_commit": "fb148a7",
+  "started": "gptoss_v1.1",
+  "harness_errors": 0,
+  "rescored_from": "gptoss_v1.1"
+}

@@ -1,0 +1,13 @@
+{
+  "n_cases": 1,
+  "validity": {},
+  "extractor": {},
+  "classifier": {},
+  "decision": {},
+  "message": {},
+  "cost_latency": {},
+  "errors": {},
+  "by_tag": {
+    "clean": {}
+  }
+}

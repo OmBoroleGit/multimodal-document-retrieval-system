@@ -1,0 +1,18 @@
+{
+  "n_cases": 5,
+  "validity": {},
+  "extractor": {},
+  "classifier": {},
+  "decision": {},
+  "message": {},
+  "cost_latency": {},
+  "errors": {},
+  "by_tag": {
+    "clean": {},
+    "edge": {},
+    "misclassified": {},
+    "overweight": {},
+    "restricted_brand": {},
+    "restricted_category": {}
+  }
+}
